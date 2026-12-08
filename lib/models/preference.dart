@@ -68,6 +68,9 @@ abstract final class Preference<T> extends Equatable with SettingsDisplayable {
         const MetadataModePreference(),
         const StoryUrlModePreference(),
         const DividerPreference(),
+        const DividerPlaceholder(label: '翻译'),
+        const AutoTranslateTitlesPreference(),
+        const AutoTranslateCommentsPreference(),
 
         /// Divider.
         const HideStoryInsteadOfMarkingGray(),
@@ -661,6 +664,48 @@ final class DividerPreference extends BooleanPreference {
 
   @override
   String get subtitle => '''show divider between story tiles.''';
+}
+
+final class AutoTranslateTitlesPreference extends BooleanPreference {
+  const AutoTranslateTitlesPreference({bool? val})
+    : super(val: val ?? _autoTranslateTitlesDefaultValue);
+
+  static const bool _autoTranslateTitlesDefaultValue = false;
+
+  @override
+  AutoTranslateTitlesPreference copyWith({required bool? val}) {
+    return AutoTranslateTitlesPreference(val: val);
+  }
+
+  @override
+  String get key => 'autoTranslateTitles';
+
+  @override
+  String get title => '自动翻译标题';
+
+  @override
+  String get subtitle => '''自动把帖子标题翻译成中文，显示在原文下方。''';
+}
+
+final class AutoTranslateCommentsPreference extends BooleanPreference {
+  const AutoTranslateCommentsPreference({bool? val})
+    : super(val: val ?? _autoTranslateCommentsDefaultValue);
+
+  static const bool _autoTranslateCommentsDefaultValue = false;
+
+  @override
+  AutoTranslateCommentsPreference copyWith({required bool? val}) {
+    return AutoTranslateCommentsPreference(val: val);
+  }
+
+  @override
+  String get key => 'autoTranslateComments';
+
+  @override
+  String get title => '自动翻译评论';
+
+  @override
+  String get subtitle => '''自动把评论内容翻译成中文，显示在原文下方。''';
 }
 
 final class ReaderModePreference extends BooleanPreference {
