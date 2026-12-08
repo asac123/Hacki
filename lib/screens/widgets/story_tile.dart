@@ -51,6 +51,10 @@ class StoryTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (story.hidden) return const SizedBox.shrink();
+    final bool autoTranslateTitles = context
+        .read<PreferenceCubit>()
+        .state
+        .isAutoTranslateTitlesEnabled;
     if (shouldShowWebPreview) {
       final double height = context.storyTileHeight;
       return Semantics(
@@ -79,9 +83,9 @@ class StoryTile extends StatelessWidget {
                                         .textTheme
                                         .titleMedium
                                         ?.copyWith(
-                                          color: Theme.of(
-                                            context,
-                                          ).colorScheme.onSurface,
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .onSurface,
                                           fontWeight: FontWeight.bold,
                                         ),
                                   ),
@@ -108,6 +112,17 @@ class StoryTile extends StatelessWidget {
                                   ),
                               ],
                             ),
+                          ),
+                          TranslatableText(
+                            text: story.title,
+                            autoTranslate: autoTranslateTitles,
+                            translatedStyle: Theme.of(context)
+                                .textTheme
+                                .titleMedium
+                                ?.copyWith(
+                                  color: Theme.of(context).colorScheme.primary,
+                                  fontWeight: FontWeight.bold,
+                                ),
                           ),
                           if (shouldShowMetadata)
                             Text(
@@ -210,9 +225,9 @@ class StoryTile extends StatelessWidget {
                                             .textTheme
                                             .titleMedium
                                             ?.copyWith(
-                                              color: Theme.of(
-                                                context,
-                                              ).colorScheme.onSurface,
+                                              color: Theme.of(context)
+                                                  .colorScheme
+                                                  .onSurface,
                                               fontWeight: FontWeight.bold,
                                             ),
                                       ),
@@ -248,6 +263,17 @@ class StoryTile extends StatelessWidget {
                               ),
                             ),
                           ],
+                        ),
+                        TranslatableText(
+                          text: story.title,
+                          autoTranslate: autoTranslateTitles,
+                          translatedStyle: Theme.of(context)
+                              .textTheme
+                              .titleMedium
+                              ?.copyWith(
+                                color: Theme.of(context).colorScheme.primary,
+                                fontWeight: FontWeight.bold,
+                              ),
                         ),
                         if (shouldShowMetadata)
                           Row(
@@ -351,9 +377,8 @@ class _LinkPreviewPlaceholder extends StatelessWidget {
         height: shouldShowPreviewImage ? height : null,
         child: Shimmer.fromColors(
           baseColor: Theme.of(context).colorScheme.secondaryContainer,
-          highlightColor: Theme.of(
-            context,
-          ).colorScheme.secondaryContainer.withValues(alpha: 0.8),
+          highlightColor: Theme.of(context).colorScheme.secondaryContainer
+              .withValues(alpha: 0.8),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[

@@ -175,9 +175,9 @@ class CommentTile extends StatelessWidget {
                                 Text(
                                   comment.by,
                                   style: TextStyle(
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.primary,
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .primary,
                                   ),
                                   textScaler: MediaQuery.of(context).textScaler,
                                 ),
@@ -191,9 +191,9 @@ class CommentTile extends StatelessWidget {
                                   Text(
                                     'OP',
                                     style: TextStyle(
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.primary,
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .primary,
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
@@ -202,17 +202,15 @@ class CommentTile extends StatelessWidget {
                                   Text(
                                     ' #${index! + 1}',
                                     style: const TextStyle(color: Palette.grey),
-                                    textScaler: MediaQuery.of(
-                                      context,
-                                    ).textScaler,
+                                    textScaler: MediaQuery.of(context)
+                                        .textScaler,
                                   ),
                                 if (kDebugMode || isDev)
                                   Text(
                                     ' ${comment.id}',
                                     style: const TextStyle(color: Palette.grey),
-                                    textScaler: MediaQuery.of(
-                                      context,
-                                    ).textScaler,
+                                    textScaler: MediaQuery.of(context)
+                                        .textScaler,
                                   ),
                                 if (isResponse)
                                   const Padding(
@@ -240,9 +238,9 @@ class CommentTile extends StatelessWidget {
                                     child: Icon(
                                       Icons.fiber_new,
                                       size: Dimens.pt16,
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.primaryContainer,
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .primaryContainer,
                                     ),
                                   )
                                 else if (shouldHighlightNewComments &&
@@ -310,9 +308,8 @@ class CommentTile extends StatelessWidget {
                                               child: Text(
                                                 comment.text,
                                                 style: TextStyle(
-                                                  color: Theme.of(
-                                                    context,
-                                                  ).disabledColor,
+                                                  color: Theme.of(context)
+                                                      .disabledColor,
                                                   fontSize: prefState
                                                       .fontSize
                                                       .fontSize,
@@ -345,37 +342,58 @@ class CommentTile extends StatelessWidget {
                                   ),
                                   child: SizedBox(
                                     width: double.infinity,
-                                    child: Semantics(
-                                      label: '''At level ${comment.level}.''',
-                                      child: () {
-                                        if (comment.hidden) {
-                                          return const CenteredText.hidden();
-                                        } else if (comment.deleted) {
-                                          return const CenteredText.deleted();
-                                        } else if (comment.dead) {
-                                          return const CenteredText.dead();
-                                        } else if (blocklistState.blocklist
-                                            .contains(comment.by)) {
-                                          return const CenteredText.blocked();
-                                        } else {
-                                          return ItemText(
-                                            key: ValueKey<int>(comment.id),
-                                            item: comment,
-                                            selectable: isSelectable,
-                                            textScaler: MediaQuery.of(
-                                              context,
-                                            ).textScaler,
-                                            onTap: () {
-                                              if (isCollapsable) {
-                                                HapticFeedbackUtils.selection();
-                                                _onTextTapped(context);
-                                              } else {
-                                                onTap?.call();
-                                              }
-                                            },
-                                          );
-                                        }
-                                      }(),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: <Widget>[
+                                        Semantics(
+                                          label:
+                                              '''At level ${comment.level}.''',
+                                          child: () {
+                                            if (comment.hidden) {
+                                              return const CenteredText.hidden();
+                                            } else if (comment.deleted) {
+                                              return const CenteredText.deleted();
+                                            } else if (comment.dead) {
+                                              return const CenteredText.dead();
+                                            } else if (blocklistState.blocklist
+                                                .contains(comment.by)) {
+                                              return const CenteredText.blocked();
+                                            } else {
+                                              return ItemText(
+                                                key: ValueKey<int>(comment.id),
+                                                item: comment,
+                                                selectable: isSelectable,
+                                                textScaler: MediaQuery.of(
+                                                  context,
+                                                ).textScaler,
+                                                onTap: () {
+                                                  if (isCollapsable) {
+                                                    HapticFeedbackUtils.selection();
+                                                    _onTextTapped(context);
+                                                  } else {
+                                                    onTap?.call();
+                                                  }
+                                                },
+                                              );
+                                            }
+                                          }(),
+                                        ),
+                                        if (!comment.hidden &&
+                                            !comment.deleted &&
+                                            !comment.dead &&
+                                            !blocklistState.blocklist.contains(
+                                              comment.by,
+                                            ))
+                                          TranslatableText(
+                                            text: comment.text,
+                                            isHtml: true,
+                                            autoTranslate: prefState
+                                                .isAutoTranslateCommentsEnabled,
+                                            isBlock: true,
+                                          ),
+                                      ],
                                     ),
                                   ),
                                 ),

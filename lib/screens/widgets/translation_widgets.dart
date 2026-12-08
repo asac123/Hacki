@@ -1,0 +1,181 @@
+import 'package:flutter/material.dart';
+import 'package:hacki/services/translation_service.dart';
+
+/// Shows a small translate affordance next to a piece of text, and the
+/// Chinese translation below the original once it is available.
+///
+/// The original text is always kept on screen; the translation is shown
+/// underneath it. When translation fails, nothing is shown except a
+/// retry affordance, and the original text stays as it is.
+class TranslatableText extends StatefulWidget {
+  const TranslatableText({
+    required this.text,
+    required this.autoTranslate,
+    super.key,
+    this.isHtml = false,
+    this.translatedStyle,
+    this.isBlock = false,
+  });
+
+  /// The source text to translate. Plain text, unless [isHtml] is true.
+  final String text;
+
+  /// Whether the source [text] is HTML (comment bodies are).
+  final bool isHtml;
+
+  /// Whether to fetch the translation automatically when built.
+  final bool autoTranslate;
+
+  /// Style for the translated text. Defaults to the ambient default style.
+  final TextStyle? translatedStyle;
+
+  /// Whether to render the translation inside a subtle container.
+  final bool isBlock;
+
+  @override
+  State<TranslatableText> createState() => _TranslatableTextState();
+}
+
+class _TranslatableTextState extends State<TranslatableText> {
+  String? _translated;
+  bool _translating = false;
+  bool _failed = false;
+  bool _showTranslation = false;
+
+  String get _sourceText {
+    final String text = widget.isHtml
+        ? TranslationService.plainTextFromHtml(widget.text)
+        : widget.text.trim();
+    return text;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.autoTranslate) {
+      _translate();
+    }
+  }
+
+  @override
+  void didUpdateWidget(TranslatableText oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.text != oldWidget.text) {
+      _translated = null;
+      _failed = false;
+      _showTranslation = false;
+      if (widget.autoTranslate) {
+        _translate();
+      }
+    } else if (widget.autoTranslate && !oldWidget.autoTranslate) {
+      _translate();
+    }
+  }
+
+  Future<void> _translate() async {
+    final String source = _sourceText;
+    if (!TranslationService.needsTranslation(source)) {
+      return;
+    }
+    if (_translating) {
+      return;
+    }
+    setState(() {
+      _translating = true;
+      _failed = false;
+    });
+    final String? result = await TranslationService.translate(source);
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _translating = false;
+      if (result == null) {
+        _failed = true;
+        _translated = null;
+        _showTranslation = false;
+      } else if (result == source) {
+        _failed = false;
+        _translated = null;
+        _showTranslation = false;
+      } else {
+        _translated = result;
+        _showTranslation = true;
+      }
+    });
+  }
+
+  void _toggleTranslation() {
+    if (_translated != null) {
+      setState(() {
+        _showTranslation = !_showTranslation;
+      });
+    } else {
+      _translate();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!TranslationService.needsTranslation(_sourceText)) {
+      return const SizedBox.shrink();
+    }
+    final TextStyle translatedStyle =
+        widget.translatedStyle ?? DefaultTextStyle.of(context).style;
+    final Widget translation = _showTranslation && _translated != null
+        ? Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(_translated!, style: translatedStyle),
+          )
+        : const SizedBox.shrink();
+    final Widget toggle = InkWell(
+      onTap: _translating ? null : _toggleTranslation,
+      borderRadius: BorderRadius.circular(4),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 2),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Icon(
+              Icons.translate,
+              size: 13,
+              color: Theme.of(context).colorScheme.primary,
+            ),
+            const SizedBox(width: 4),
+            Text(
+              _translating
+                  ? '翻译中…'
+                  : _failed
+                  ? '翻译失败，点按重试'
+                  : _translated != null
+                  ? (_showTranslation ? '收起译文' : '查看译文')
+                  : '翻译',
+              style: TextStyle(
+                fontSize: 12,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    final Widget content = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[translation, toggle],
+    );
+    if (widget.isBlock && _showTranslation && _translated != null) {
+      return Container(
+        width: double.infinity,
+        margin: const EdgeInsets.only(top: 6),
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surfaceContainerLow,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: content,
+      );
+    }
+    return content;
+  }
+}
