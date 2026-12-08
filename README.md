@@ -18,6 +18,23 @@ A [Hacker News](https://news.ycombinator.com/) client built with Flutter.
 
 [<img src="assets/images/app_store_badge.png" height="50">](https://apps.apple.com/us/app/hacki/id1602043763?platform=iphone) [<img src="assets/images/google_play_badge.png" height="50">](https://play.google.com/store/apps/details?id=com.jiaqifeng.hacki&hl=en_US&gl=US) [<img src="assets/images/f_droid_badge.png" height="50">](https://f-droid.org/en/packages/com.jiaqifeng.hacki/)
 
+## Hacki-zh （中文翻译版）
+
+This fork adds built-in Chinese translation on top of upstream Hacki:
+
+- Every story title has a **翻译** button; tap it to show the Chinese
+  translation below the original title.
+- Every comment has a **翻译** button; tap it to show the Chinese
+  translation below the original comment.
+- Settings → 翻译 has two switches: **自动翻译标题** and **自动翻译评论**.
+  When on, translations load automatically.
+- Translation uses free endpoints that need no API key (Google Translate
+  free endpoint first, MyMemory as fallback). When translation fails, the
+  original text is shown as-is and nothing is made up.
+- The unsigned iOS IPA is built by GitHub Actions
+  (`.github/workflows/build_ios_unsigned.yml`) and attached to a Release
+  for sideloading (LiveContainer / SideStore / AltStore).
+
 # Features
 - [x] Hacker News account [login](#login-reply-notification-favorites-sync-and-more)
 - [x] [Favorites sync](#login-reply-notification-favorites-sync-and-more)
