@@ -97,6 +97,12 @@ class PreferenceState extends Equatable {
 
   bool get isUrlEnabled => _isOn<StoryUrlModePreference>();
 
+  bool get isAutoTranslateTitlesEnabled =>
+      _isOn<AutoTranslateTitlesPreference>();
+
+  bool get isAutoTranslateCommentsEnabled =>
+      _isOn<AutoTranslateCommentsPreference>();
+
   bool get isTapAnywhereToCollapseEnabled => _isOn<CollapseModePreference>();
 
   bool get isSwipeGestureEnabled => _isOn<SwipeGesturePreference>();
@@ -142,9 +148,8 @@ class PreferenceState extends Equatable {
 
   MaterialColor get appColor {
     return materialColors.elementAt(
-          preferences.singleWhereType<AppColorPreference>().val,
-        )
-        as MaterialColor;
+      preferences.singleWhereType<AppColorPreference>().val,
+    ) as MaterialColor;
   }
 
   HackerNewsDataSource get dataSource {
