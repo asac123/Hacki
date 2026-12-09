@@ -229,14 +229,14 @@ class _HomeScreenState extends State<HomeScreen>
         context: context,
         barrierDismissible: false,
         builder: (BuildContext context) => AlertDialog(
-          title: const Text('Welcome to Hacki!'),
-          content: const Text('Take a quick tour to see what Hacki can do?'),
+          title: const Text('欢迎使用 Hacki！'),
+          content: const Text('要快速了解一下 Hacki 能做什么吗？'),
           actions: <Widget>[
             TextButton(
               onPressed: () {
                 context.pop();
               },
-              child: const Text('No'),
+              child: const Text('否'),
             ),
             TextButton(
               onPressed: () {
@@ -251,7 +251,7 @@ class _HomeScreenState extends State<HomeScreen>
                   DiscoverableFeature.jumpDownButton.featureId,
                 });
               },
-              child: const Text('Yes'),
+              child: const Text('是'),
             ),
           ],
         ),
