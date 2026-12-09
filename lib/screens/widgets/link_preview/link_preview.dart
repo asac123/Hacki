@@ -261,7 +261,7 @@ class _LinkPreviewState extends State<LinkPreview> {
             color: Palette.grey[200],
           ),
           alignment: Alignment.center,
-          child: const Text('Fetching data...'),
+          child: const Text('正在获取数据…'),
         );
 
     Widget loadedWidget;
