@@ -98,15 +98,15 @@ abstract final class DialogProxy {
         actions: <Widget>[
           TextButton(
             onPressed: () => context.pop(),
-            child: const Text('Cancel'),
+            child: const Text('取消'),
           ),
           TextButton(
             onPressed: () => context.pop(false),
-            child: const Text('No'),
+            child: const Text('否'),
           ),
           TextButton(
             onPressed: () => context.pop(true),
-            child: const Text('Yes'),
+            child: const Text('是'),
           ),
         ],
       ),
