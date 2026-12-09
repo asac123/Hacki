@@ -98,7 +98,7 @@ class _ShareScreenState extends State<ShareScreen> {
           );
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Share as image'),
+        title: const Text('分享为图片'),
         actions: const <Widget>[ShareScreenTips()],
       ),
       backgroundColor: Theme.of(context).colorScheme.surface,
@@ -183,13 +183,13 @@ class _ShareScreenState extends State<ShareScreen> {
                     ElevatedButton.icon(
                       onPressed: _save,
                       icon: const Icon(Icons.save),
-                      label: const Text('Save to album'),
+                      label: const Text('保存到相册'),
                     ),
                     SizedBoxes.pt24,
                     ElevatedButton.icon(
                       onPressed: _share,
                       icon: const Icon(Icons.share),
-                      label: const Text('Share'),
+                      label: const Text('分享'),
                     ),
                   ],
                 ),
@@ -197,7 +197,7 @@ class _ShareScreenState extends State<ShareScreen> {
                 if (item is Story)
                   SwitchListTile(
                     value: _shouldUseRichStoryTile,
-                    title: const Text('Show Rich Story Tile'),
+                    title: const Text('显示富文本卡片'),
                     onChanged: (_) {
                       setState(() {
                         _shouldUseRichStoryTile = !_shouldUseRichStoryTile;
@@ -207,7 +207,7 @@ class _ShareScreenState extends State<ShareScreen> {
                 if (item is Comment && parent != null && parent is Story)
                   SwitchListTile(
                     value: _shouldShowParent,
-                    title: const Text('Show Parent Story'),
+                    title: const Text('显示父帖子'),
                     onChanged: (_) {
                       setState(() {
                         _shouldShowParent = !_shouldShowParent;
@@ -216,7 +216,7 @@ class _ShareScreenState extends State<ShareScreen> {
                   ),
                 SwitchListTile(
                   value: _shouldShowHackiBanner,
-                  title: const Text('Show Shared from Hacki Banner'),
+                  title: const Text('显示「来自 Hacki」横幅'),
                   onChanged: (_) {
                     setState(() {
                       _shouldShowHackiBanner = !_shouldShowHackiBanner;
@@ -225,7 +225,7 @@ class _ShareScreenState extends State<ShareScreen> {
                 ),
                 SwitchListTile(
                   value: _shouldCopyHnLink,
-                  title: const Text('Copy Link to HN on Sharing'),
+                  title: const Text('分享时复制 HN 链接'),
                   onChanged: (_) {
                     setState(() {
                       _shouldCopyHnLink = !_shouldCopyHnLink;
@@ -234,7 +234,7 @@ class _ShareScreenState extends State<ShareScreen> {
                 ),
                 SwitchListTile(
                   value: _shouldScaleText,
-                  title: const Text('Text Scaling'),
+                  title: const Text('文字缩放'),
                   onChanged: (_) {
                     setState(() {
                       _shouldScaleText = !_shouldScaleText;
