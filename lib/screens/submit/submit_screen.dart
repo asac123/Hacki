@@ -67,16 +67,16 @@ class _SubmitScreenState extends State<SubmitScreen> with ItemActionMixin {
                   barrierDismissible: false,
                   builder: (BuildContext context) {
                     return AlertDialog(
-                      title: const Text('Quit editing?'),
+                      title: const Text('放弃编辑？'),
                       actions: <Widget>[
                         TextButton(
                           onPressed: () => context.pop(false),
-                          child: const Text('Cancel'),
+                          child: const Text('取消'),
                         ),
                         TextButton(
                           onPressed: () => context.pop(true),
                           child: const Text(
-                            'Yes',
+                            '是',
                             style: TextStyle(color: Palette.red),
                           ),
                         ),
@@ -91,7 +91,7 @@ class _SubmitScreenState extends State<SubmitScreen> with ItemActionMixin {
               },
             ),
             title: Text(
-              'Submit',
+              '发布',
               style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
             ),
             actions: <Widget>[
@@ -122,16 +122,16 @@ class _SubmitScreenState extends State<SubmitScreen> with ItemActionMixin {
                       barrierDismissible: false,
                       builder: (BuildContext context) {
                         return AlertDialog(
-                          title: const Text('Submit?'),
+                          title: const Text('确认发布？'),
                           actions: <Widget>[
                             TextButton(
                               onPressed: () => context.pop(false),
-                              child: const Text('Cancel'),
+                              child: const Text('取消'),
                             ),
                             TextButton(
                               onPressed: () => context.pop(true),
                               child: const Text(
-                                'Yes',
+                                '是',
                                 style: TextStyle(color: Palette.red),
                               ),
                             ),
@@ -161,7 +161,7 @@ class _SubmitScreenState extends State<SubmitScreen> with ItemActionMixin {
                   cursorColor: Theme.of(context).colorScheme.primary,
                   autocorrect: false,
                   maxLength: 80,
-                  decoration: const InputDecoration(hintText: 'Title'),
+                  decoration: const InputDecoration(hintText: '标题'),
                   onChanged: context.read<SubmitCubit>().onTitleChanged,
                 ),
               ),
@@ -172,13 +172,13 @@ class _SubmitScreenState extends State<SubmitScreen> with ItemActionMixin {
                   controller: urlEditingController,
                   cursorColor: Theme.of(context).colorScheme.primary,
                   autocorrect: false,
-                  decoration: const InputDecoration(hintText: 'Url'),
+                  decoration: const InputDecoration(hintText: '链接'),
                   onChanged: context.read<SubmitCubit>().onUrlChanged,
                 ),
               ),
               const Padding(
                 padding: EdgeInsets.symmetric(vertical: Dimens.pt12),
-                child: Center(child: Text('or')),
+                child: Center(child: Text('或')),
               ),
               Expanded(
                 child: Padding(
@@ -189,7 +189,7 @@ class _SubmitScreenState extends State<SubmitScreen> with ItemActionMixin {
                     cursorColor: Theme.of(context).colorScheme.primary,
                     maxLines: 200,
                     decoration: const InputDecoration(
-                      hintText: 'Text',
+                      hintText: '正文',
                       enabledBorder: .none,
                       disabledBorder: .none,
                       errorBorder: .none,
