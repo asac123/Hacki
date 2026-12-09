@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:hacki/services/translation_service.dart';
 
@@ -42,6 +44,15 @@ class _TranslatableTextState extends State<TranslatableText> {
   bool _failed = false;
   bool _showTranslation = false;
 
+  /// Monotonically increasing id for each translation request, used to
+  /// discard results that belong to a stale source text.
+  int _requestId = 0;
+
+  /// Set when the text changed while a translation was in flight; the
+  /// in-flight request triggers a fresh translation for the new text
+  /// once it finishes.
+  bool _pendingTranslate = false;
+
   String get _sourceText {
     final String text = widget.isHtml
         ? TranslationService.plainTextFromHtml(widget.text)
@@ -53,7 +64,7 @@ class _TranslatableTextState extends State<TranslatableText> {
   void initState() {
     super.initState();
     if (widget.autoTranslate) {
-      _translate();
+      unawaited(_translate());
     }
   }
 
@@ -65,10 +76,17 @@ class _TranslatableTextState extends State<TranslatableText> {
       _failed = false;
       _showTranslation = false;
       if (widget.autoTranslate) {
-        _translate();
+        if (_translating) {
+          // A translation for the old text is still in flight. Let it
+          // finish, then translate the new text instead of letting the
+          // old result overwrite it.
+          _pendingTranslate = true;
+        } else {
+          unawaited(_translate());
+        }
       }
     } else if (widget.autoTranslate && !oldWidget.autoTranslate) {
-      _translate();
+      unawaited(_translate());
     }
   }
 
@@ -80,12 +98,27 @@ class _TranslatableTextState extends State<TranslatableText> {
     if (_translating) {
       return;
     }
+    final int requestId = ++_requestId;
     setState(() {
       _translating = true;
       _failed = false;
     });
     final String? result = await TranslationService.translate(source);
     if (!mounted) {
+      return;
+    }
+    if (requestId != _requestId || _sourceText != source) {
+      // The text changed while this request was in flight, so this
+      // result belongs to the old text. Drop it instead of showing a
+      // translation that does not match the text on screen.
+      final bool shouldRetry = _pendingTranslate;
+      _pendingTranslate = false;
+      setState(() {
+        _translating = false;
+      });
+      if (shouldRetry) {
+        unawaited(_translate());
+      }
       return;
     }
     setState(() {
@@ -111,7 +144,7 @@ class _TranslatableTextState extends State<TranslatableText> {
         _showTranslation = !_showTranslation;
       });
     } else {
-      _translate();
+      unawaited(_translate());
     }
   }
 
