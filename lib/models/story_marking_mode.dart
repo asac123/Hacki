@@ -1,13 +1,13 @@
 /// Used for determining when to mark a story as read.
 enum StoryMarkingMode {
   // Mark a story as read after user scrolls past it.
-  scrollPast('scrolling past'),
+  scrollPast('滑过时'),
   // Mark a story as read after user taps on it.
-  tap('tapping'),
+  tap('点按时'),
   // Mark a story as read after user scrolls past or taps on it, whichever
   // happens the first.
-  scrollPastOrTap('scrolling past or tapping'),
-  swipeGestureOnly('swipe gesture only');
+  scrollPastOrTap('滑过或点按时'),
+  swipeGestureOnly('仅滑动手势时');
 
   const StoryMarkingMode(this.label);
 

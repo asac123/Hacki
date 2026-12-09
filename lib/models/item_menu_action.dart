@@ -5,18 +5,18 @@ import 'package:material_ui/material_ui.dart' show IconData, Icons;
 
 /// Names are persisted, so keep them stable when changing labels or icons.
 enum ItemMenuAction {
-  viewProfile('View Profile', icon: Icons.account_circle),
-  searchOnHackerNews('Search on HN', icon: Icons.search),
-  searchInThread('Search in thread', icon: Icons.manage_search),
-  reply('Reply', icon: Icons.message),
-  upvote('Upvote', icon: Icons.thumb_up_off_alt_outlined),
-  downvote('Downvote', icon: Icons.thumb_down_off_alt_outlined),
-  favorite('Favorite', icon: Icons.favorite_border),
-  share('Share', icon: FeatherIcons.share),
-  flag('Flag', icon: Icons.local_police),
-  block('Block', icon: Icons.visibility_off),
-  viewInSeparateThread('View In Separate Thread', icon: Icons.list),
-  viewInBrowser('View in Browser', icon: Icons.open_in_browser);
+  viewProfile('查看资料', icon: Icons.account_circle),
+  searchOnHackerNews('在 HN 搜索', icon: Icons.search),
+  searchInThread('在帖子内搜索', icon: Icons.manage_search),
+  reply('回复', icon: Icons.message),
+  upvote('赞', icon: Icons.thumb_up_off_alt_outlined),
+  downvote('踩', icon: Icons.thumb_down_off_alt_outlined),
+  favorite('收藏', icon: Icons.favorite_border),
+  share('分享', icon: FeatherIcons.share),
+  flag('举报', icon: Icons.local_police),
+  block('屏蔽', icon: Icons.visibility_off),
+  viewInSeparateThread('在新帖子中查看', icon: Icons.list),
+  viewInBrowser('在浏览器打开', icon: Icons.open_in_browser);
 
   const ItemMenuAction(this.description, {required this.icon});
 

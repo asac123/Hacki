@@ -1,6 +1,6 @@
 enum FetchMode {
-  lazy('Lazy'),
-  eager('Eager');
+  lazy('懒加载'),
+  eager('预加载');
 
   const FetchMode(this.description);
 

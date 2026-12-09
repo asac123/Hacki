@@ -1,6 +1,6 @@
 enum HackerNewsDataSource {
   api('API'),
-  web('Web');
+  web('网页');
 
   const HackerNewsDataSource(this.description);
 

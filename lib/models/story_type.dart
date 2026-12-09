@@ -18,15 +18,15 @@ enum StoryType {
   String get label {
     switch (this) {
       case StoryType.top:
-        return 'TOP';
+        return '热门';
       case StoryType.best:
-        return 'BEST';
+        return '最佳';
       case StoryType.latest:
-        return 'NEW';
+        return '最新';
       case StoryType.ask:
-        return 'ASK';
+        return '问答';
       case StoryType.show:
-        return 'SHOW';
+        return '展示';
     }
   }
 
