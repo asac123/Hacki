@@ -34,10 +34,10 @@ class ItemMenuSettingsScreen extends StatelessWidget {
             : Theme.of(context).canvasColor,
         forceMaterialTransparency: isInBottomSheet,
         leading: isInBottomSheet ? const CloseButton() : null,
-        title: const Text('Item Actions'),
+        title: const Text('帖子操作'),
         actions: <Widget>[
           IconButton(
-            tooltip: 'Reset item actions',
+            tooltip: '重置帖子操作',
             icon: const Icon(Icons.restore),
             onPressed: () {
               HapticFeedbackUtils.selection();
@@ -104,7 +104,7 @@ class ItemMenuSettingsScreen extends StatelessWidget {
                       ReorderableDelayedDragStartListener(
                         index: index,
                         child: Semantics(
-                          label: 'Reorder ${action.description}',
+                          label: '拖动调整 ${action.description} 的顺序',
                           child: Container(
                             width: Dimens.pt48,
                             height: Dimens.pt48,

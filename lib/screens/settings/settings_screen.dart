@@ -48,7 +48,7 @@ class _SettingsScreenState extends State<SettingsScreen> with ItemActionMixin {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Theme.of(context).canvasColor,
-        title: const Text('Settings'),
+        title: const Text('设置'),
       ),
       body: const SettingsView(),
     );
@@ -117,7 +117,7 @@ class _SettingsViewState extends State<SettingsView>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        const Text('Default fetch mode'),
+                        const Text('默认加载方式'),
                         DropdownMenu<FetchMode>(
                           initialSelection: preferenceState.fetchMode,
                           dropdownMenuEntries: FetchMode.values
@@ -148,7 +148,7 @@ class _SettingsViewState extends State<SettingsView>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        const Text('Default comments order'),
+                        const Text('默认评论排序'),
                         DropdownMenu<CommentsOrder>(
                           initialSelection: preferenceState.order,
                           dropdownMenuEntries: CommentsOrder.values
@@ -184,7 +184,7 @@ class _SettingsViewState extends State<SettingsView>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        const Text('Date time display of comments'),
+                        const Text('评论时间显示'),
                         DropdownMenu<DateDisplayFormat>(
                           initialSelection: preferenceState.displayDateFormat,
                           dropdownMenuEntries: DateDisplayFormat.values
@@ -217,7 +217,7 @@ class _SettingsViewState extends State<SettingsView>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        const Text('Data source'),
+                        const Text('数据源'),
                         BlocSelector<StoriesBloc, StoriesState, bool>(
                           selector: (StoriesState state) =>
                               state.statusByType.values.any(
@@ -306,10 +306,10 @@ class _SettingsViewState extends State<SettingsView>
                       trailing: SegmentedButton<bool>(
                         showSelectedIcon: false,
                         segments: const <ButtonSegment<bool>>[
-                          ButtonSegment<bool>(value: true, label: Text('Left')),
+                          ButtonSegment<bool>(value: true, label: Text('左')),
                           ButtonSegment<bool>(
                             value: false,
-                            label: Text('Right'),
+                            label: Text('右'),
                           ),
                         ],
                         selected: <bool>{
@@ -429,49 +429,49 @@ class _SettingsViewState extends State<SettingsView>
                 if (preference is DividerPreference) const Divider(),
               ],
               ListTile(
-                title: const Text('Accent Color'),
+                title: const Text('强调色'),
                 onTap: showColorPicker,
               ),
-              ListTile(title: const Text('Font'), onTap: showFontSettingDialog),
+              ListTile(title: const Text('字体'), onTap: showFontSettingDialog),
               ListTile(
-                title: const Text('Theme'),
+                title: const Text('主题'),
                 onTap: showThemeSettingDialog,
               ),
               const Divider(),
               ListTile(
-                title: const Text('Filter Keywords'),
+                title: const Text('关键词过滤'),
                 onTap: onFilterKeywordsTapped,
               ),
               ListTile(
-                title: const Text('Export Favorites'),
+                title: const Text('导出收藏'),
                 onTap: onExportFavoritesTapped,
               ),
               ListTile(
-                title: const Text('Import Favorites'),
+                title: const Text('导入收藏'),
                 onTap: () => onImportFavoritesTapped(context.read<FavCubit>()),
               ),
               ListTile(
-                title: const Text('Clear Favorites'),
+                title: const Text('清空收藏'),
                 onTap: showClearFavoritesDialog,
               ),
               ListTile(
-                title: const Text('Clear Cache'),
+                title: const Text('清除缓存'),
                 onTap: showClearCacheDialog,
               ),
               ListTile(
-                title: const Text('Restore Default Settings'),
+                title: const Text('恢复默认设置'),
                 onTap: showRestoreDefaultSettingsDialog,
               ),
               const ProxyListTile(),
               if (preferenceState.isDevModeEnabled) ...<Widget>[
                 ListTile(
-                  title: const Text('Logs'),
+                  title: const Text('日志'),
                   onTap: () {
                     context.go(Paths.logs.landing);
                   },
                 ),
                 ListTile(
-                  title: const Text('Reset Feature Discovery'),
+                  title: const Text('重置功能介绍'),
                   onTap: () {
                     HapticFeedbackUtils.light();
                     locator.get<PreferenceRepository>().resetTourStatus();
@@ -484,14 +484,14 @@ class _SettingsViewState extends State<SettingsView>
                   },
                 ),
                 ListTile(
-                  title: const Text('Reset Feedback Request'),
+                  title: const Text('重置反馈请求'),
                   onTap: () {
                     HapticFeedbackUtils.light();
                     context.read<ReviewRequestCubit>().reset();
                   },
                 ),
                 ListTile(
-                  title: const Text('Reset Tips'),
+                  title: const Text('重置提示'),
                   onTap: () {
                     HapticFeedbackUtils.light();
                     context.read<TipsCubit>().reset();
@@ -500,11 +500,11 @@ class _SettingsViewState extends State<SettingsView>
               ],
               const Divider(),
               ListTile(
-                title: const Text('Feature Request'),
+                title: const Text('功能建议'),
                 onTap: () => LinkUtils.launch(Constants.githubLink, context),
               ),
               ListTile(
-                title: const Text('Rate Hacki : )'),
+                title: const Text('给 Hacki 评分：）'),
                 onTap: () {
                   LinkUtils.launch(
                     Platform.isIOS
@@ -515,7 +515,7 @@ class _SettingsViewState extends State<SettingsView>
                 },
               ),
               ListTile(
-                title: const Text('About'),
+                title: const Text('关于'),
                 subtitle: Text(Constants.magicWord),
                 onTap: showAboutHackiDialog,
                 onLongPress: () {
@@ -555,7 +555,7 @@ class _SettingsViewState extends State<SettingsView>
           actions: <Widget>[
             TextButton(
               onPressed: () => context.pop(),
-              child: const Text('Cancel'),
+              child: const Text('取消'),
             ),
             TextButton(
               onPressed: () {
@@ -563,7 +563,7 @@ class _SettingsViewState extends State<SettingsView>
                 context.read<AuthBloc>().add(AuthLogout());
                 context.read<SubmittedCubit>().reset();
               },
-              child: const Text('Log out'),
+              child: const Text('退出登录'),
             ),
           ],
         );
@@ -654,15 +654,15 @@ class _SettingsViewState extends State<SettingsView>
               children: <Widget>[
                 RadioListTile<AdaptiveThemeMode>(
                   value: AdaptiveThemeMode.light,
-                  title: Text('Light'),
+                  title: Text('浅色'),
                 ),
                 RadioListTile<AdaptiveThemeMode>(
                   value: AdaptiveThemeMode.dark,
-                  title: Text('Dark'),
+                  title: Text('深色'),
                 ),
                 RadioListTile<AdaptiveThemeMode>(
                   value: AdaptiveThemeMode.system,
-                  title: Text('System'),
+                  title: Text('跟随系统'),
                 ),
               ],
             ),
@@ -730,12 +730,12 @@ class _SettingsViewState extends State<SettingsView>
       context: context,
       builder: (_) {
         return AlertDialog(
-          title: const Text('Restore default settings?'),
-          content: const Text('Your existing settings will be wiped out.'),
+          title: const Text('恢复默认设置？'),
+          content: const Text('现有设置将被清除。'),
           actions: <Widget>[
             TextButton(
               onPressed: () => context.pop(),
-              child: const Text('Cancel'),
+              child: const Text('取消'),
             ),
             TextButton(
               onPressed: () {
@@ -746,7 +746,7 @@ class _SettingsViewState extends State<SettingsView>
                 HapticFeedbackUtils.success();
                 showSnackBar(content: 'Default settings restored.');
               },
-              child: const Text('Yes', style: TextStyle(color: Palette.red)),
+              child: const Text('是', style: TextStyle(color: Palette.red)),
             ),
           ],
         );
@@ -759,12 +759,12 @@ class _SettingsViewState extends State<SettingsView>
       context: context,
       builder: (_) {
         return AlertDialog(
-          title: const Text('Clear cache?'),
-          content: const Text('Clear all cached images, stories and comments.'),
+          title: const Text('清除缓存？'),
+          content: const Text('将清除全部缓存的图片、帖子和评论。'),
           actions: <Widget>[
             TextButton(
               onPressed: () => context.pop(),
-              child: const Text('Cancel'),
+              child: const Text('取消'),
             ),
             TextButton(
               onPressed: () {
@@ -781,7 +781,7 @@ class _SettingsViewState extends State<SettingsView>
                 HapticFeedbackUtils.success();
                 showSnackBar(content: 'Cache cleared!');
               },
-              child: const Text('Yes', style: TextStyle(color: Palette.red)),
+              child: const Text('是', style: TextStyle(color: Palette.red)),
             ),
           ],
         );
@@ -813,7 +813,7 @@ class _SettingsViewState extends State<SettingsView>
               children: <Widget>[
                 FaIcon(FontAwesomeIcons.addressCard),
                 SizedBox(width: Dimens.pt12),
-                Text('Developer'),
+                Text('开发者'),
               ],
             ),
           ),
@@ -823,7 +823,7 @@ class _SettingsViewState extends State<SettingsView>
               children: <Widget>[
                 FaIcon(FontAwesomeIcons.github),
                 SizedBox(width: Dimens.pt12),
-                Text('Source code'),
+                Text('源代码'),
               ],
             ),
           ),
@@ -838,7 +838,7 @@ class _SettingsViewState extends State<SettingsView>
               children: <Widget>[
                 Icon(Icons.thumb_up),
                 SizedBox(width: Dimens.pt12),
-                Text('Like this app?'),
+                Text('喜欢这个应用？'),
               ],
             ),
           ),
@@ -848,7 +848,7 @@ class _SettingsViewState extends State<SettingsView>
               children: <Widget>[
                 Icon(FeatherIcons.music),
                 SizedBox(width: Dimens.pt12),
-                Text('Music I listen to'),
+                Text('我在听的音乐'),
               ],
             ),
           ),
@@ -859,7 +859,7 @@ class _SettingsViewState extends State<SettingsView>
               children: <Widget>[
                 Icon(Icons.privacy_tip_outlined),
                 SizedBox(width: Dimens.pt12),
-                Text('Privacy policy'),
+                Text('隐私政策'),
               ],
             ),
           ),
@@ -869,7 +869,7 @@ class _SettingsViewState extends State<SettingsView>
               children: <Widget>[
                 Icon(Icons.bug_report_outlined),
                 SizedBox(width: Dimens.pt12),
-                Text('Report issue'),
+                Text('反馈问题'),
               ],
             ),
           ),
@@ -891,7 +891,7 @@ class _SettingsViewState extends State<SettingsView>
                 children: <Widget>[
                   Icon(Icons.email),
                   SizedBox(width: Dimens.pt12),
-                  Text('Email'),
+                  Text('邮箱'),
                 ],
               ),
             ),
@@ -957,7 +957,7 @@ class _SettingsViewState extends State<SettingsView>
       builder: (BuildContext context) {
         return AlertDialog(
           title: const Text(
-            'Filter Keywords',
+            '关键词过滤',
             style: TextStyle(fontSize: TextDimens.pt16),
           ),
           content: BlocBuilder<FilterCubit, FilterState>(
@@ -993,11 +993,11 @@ class _SettingsViewState extends State<SettingsView>
           actions: <Widget>[
             TextButton(
               onPressed: onAddKeywordTapped,
-              child: const Text('Add keyword'),
+              child: const Text('添加关键词'),
             ),
             TextButton(
               onPressed: () => context.pop(),
-              child: const Text('Okay'),
+              child: const Text('好的'),
             ),
           ],
         );
@@ -1015,7 +1015,7 @@ class _SettingsViewState extends State<SettingsView>
           actions: <Widget>[
             TextButton(
               onPressed: () => context.pop(),
-              child: const Text('Cancel'),
+              child: const Text('取消'),
             ),
             TextButton(
               onPressed: () {
@@ -1024,7 +1024,7 @@ class _SettingsViewState extends State<SettingsView>
                 context.read<FilterCubit>().addKeyword(keyword.toLowerCase());
                 context.pop();
               },
-              child: const Text('Confirm'),
+              child: const Text('确定'),
             ),
           ],
         );
@@ -1067,12 +1067,12 @@ class _SettingsViewState extends State<SettingsView>
             children: <Widget>[
               ListTile(
                 leading: const Icon(Icons.qr_code_scanner),
-                title: const Text('QR Code'),
+                title: const Text('二维码'),
                 onTap: () => context.pop(ImportSource.qrCode),
               ),
               ListTile(
                 leading: const Icon(Icons.file_open_outlined),
-                title: const Text('From File'),
+                title: const Text('从文件导入'),
                 onTap: () => context.pop(ImportSource.file),
               ),
             ],
@@ -1145,14 +1145,14 @@ class _SettingsViewState extends State<SettingsView>
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: const Text('Remove all favorites?'),
+          title: const Text('清空全部收藏？'),
           content: const Text(
             '''This will not effect favorites saved in your Hacker News account.''',
           ),
           actions: <Widget>[
             TextButton(
               onPressed: () => context.pop(),
-              child: const Text('Cancel'),
+              child: const Text('取消'),
             ),
             TextButton(
               onPressed: () {
@@ -1165,7 +1165,7 @@ class _SettingsViewState extends State<SettingsView>
                 }
               },
               child: const Text(
-                'Confirm',
+                '确定',
                 style: TextStyle(color: Palette.red),
               ),
             ),
@@ -1176,5 +1176,5 @@ class _SettingsViewState extends State<SettingsView>
   }
 
   @override
-  String get logIdentifier => 'Settings';
+  String get logIdentifier => '设置';
 }
