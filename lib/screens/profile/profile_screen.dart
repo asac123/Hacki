@@ -236,7 +236,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                           const SizedBox(width: Dimens.pt12),
                           if (authState.isLoggedIn) ...<Widget>[
                             CustomChip(
-                              label: 'Submit',
+                              label: '发布',
                               selected: false,
                               onSelected: (bool val) {
                                 if (authState.isLoggedIn) {
@@ -244,7 +244,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                                 } else {
                                   showSnackBar(
                                     content: 'You need to log in first.',
-                                    label: 'Log in',
+                                    label: '登录',
                                     action: onLoginTapped,
                                   );
                                 }
@@ -253,7 +253,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                             const SizedBox(width: Dimens.pt12),
                             CustomChip(
                               label:
-                                  '''Inbox : ${notificationState.unreadCommentsIds.length}''',
+                                  '''收件箱：${notificationState.unreadCommentsIds.length} 条未读''',
                               selected: pageType == PageType.notification,
                               onSelected: (bool val) {
                                 if (val) {
@@ -266,7 +266,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                             const SizedBox(width: Dimens.pt12),
                           ],
                           CustomChip(
-                            label: 'Favorite',
+                            label: '收藏',
                             selected: pageType == PageType.fav,
                             onSelected: (bool val) {
                               if (val) {
@@ -278,7 +278,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                           ),
                           const SizedBox(width: Dimens.pt12),
                           CustomChip(
-                            label: 'History',
+                            label: '历史',
                             selected: pageType == PageType.history,
                             onSelected: (bool val) {
                               if (val) {
@@ -291,7 +291,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                           const SizedBox(width: Dimens.pt12),
                           if (authState.isLoggedIn) ...<Widget>[
                             CustomChip(
-                              label: 'Submitted',
+                              label: '已发布',
                               selected: pageType == PageType.submitted,
                               onSelected: (bool val) {
                                 if (val) {
@@ -304,7 +304,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                             const SizedBox(width: Dimens.pt12),
                           ],
                           CustomChip(
-                            label: 'Search',
+                            label: '搜索',
                             selected: pageType == PageType.search,
                             onSelected: (bool val) {
                               if (val) {
@@ -316,7 +316,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                           ),
                           const SizedBox(width: Dimens.pt12),
                           CustomChip(
-                            label: 'Settings',
+                            label: '设置',
                             selected: pageType == PageType.settings,
                             onSelected: (bool val) {
                               if (val) {
