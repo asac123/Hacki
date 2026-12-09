@@ -144,7 +144,10 @@ class PreferenceRepository with Loggable {
       /// instead of [UserDefaults] on iOS.
       if (previousList.isNotEmpty) {
         for (final String fav in previousList) {
-          await addFav(username: of, id: int.parse(fav));
+          final int? favId = int.tryParse(fav);
+          if (favId != null) {
+            await addFav(username: of, id: favId);
+          }
         }
 
         await prefs.remove(_getFavKey(''));
@@ -158,12 +161,12 @@ class PreferenceRepository with Loggable {
         key: _getFavKey(of),
       );
 
-      return <String>{...?initialList, ...?userList}.map(int.parse).toList();
+      return <String>{...?initialList, ...?userList}.map(int.tryParse).whereType<int>().toList();
     } else {
       final List<int> favList =
           ((prefs.getStringList(_getFavKey('')) ?? <String>[])
                 ..addAll(prefs.getStringList(_getFavKey(of)) ?? <String>[]))
-              .map(int.parse)
+              .map(int.tryParse).whereType<int>()
               .toList();
 
       return favList;
@@ -176,7 +179,7 @@ class PreferenceRepository with Loggable {
     if (Platform.isIOS) {
       final List<String> favListInString =
           (await _syncedPrefs.getStringList(key: key)) ?? <String>[];
-      final List<int> favList = favListInString.map(int.parse).toList()
+      final List<int> favList = favListInString.map(int.tryParse).whereType<int>().toList()
         ..insert(0, id);
 
       await _syncedPrefs.setStringList(
@@ -187,7 +190,7 @@ class PreferenceRepository with Loggable {
       final SharedPreferences prefs = await _prefs;
       final List<String> favListInString =
           prefs.getStringList(key) ?? <String>[];
-      final List<int> favList = favListInString.map(int.parse).toList()
+      final List<int> favList = favListInString.map(int.tryParse).whereType<int>().toList()
         ..insert(0, id);
 
       await prefs.setStringList(
@@ -221,7 +224,7 @@ class PreferenceRepository with Loggable {
     if (Platform.isIOS) {
       final List<String> favListInString =
           (await _syncedPrefs.getStringList(key: key)) ?? <String>[];
-      final List<int> favList = favListInString.map(int.parse).toList()
+      final List<int> favList = favListInString.map(int.tryParse).whereType<int>().toList()
         ..remove(id);
       await _syncedPrefs.setStringList(
         key: key,
@@ -231,7 +234,7 @@ class PreferenceRepository with Loggable {
       final SharedPreferences prefs = await _prefs;
       final List<String> favListInString =
           prefs.getStringList(key) ?? <String>[];
-      final List<int> favList = favListInString.map(int.parse).toList()
+      final List<int> favList = favListInString.map(int.tryParse).whereType<int>().toList()
         ..remove(id);
       await prefs.setStringList(
         key,
@@ -319,11 +322,11 @@ class PreferenceRepository with Loggable {
       final List<String>? favList = await _syncedPrefs.getStringList(
         key: _pinnedItemsIdsKey,
       );
-      return favList?.map(int.parse).toList() ?? <int>[];
+      return favList?.map(int.tryParse).whereType<int>().toList() ?? <int>[];
     } else {
       return _prefs.then(
         (SharedPreferences prefs) =>
-            prefs.getStringList(_pinnedItemsIdsKey)?.map(int.parse).toList() ??
+            prefs.getStringList(_pinnedItemsIdsKey)?.map(int.tryParse).whereType<int>().toList() ??
             <int>[],
       );
     }
@@ -350,7 +353,7 @@ class PreferenceRepository with Loggable {
 
   Future<List<int>> get unreadCommentsIds async => _prefs.then(
     (SharedPreferences prefs) =>
-        prefs.getStringList(_unreadCommentsIdsKey)?.map(int.parse).toList() ??
+        prefs.getStringList(_unreadCommentsIdsKey)?.map(int.tryParse).whereType<int>().toList() ??
         <int>[],
   );
 
