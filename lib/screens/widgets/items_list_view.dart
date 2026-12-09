@@ -283,7 +283,7 @@ class ItemsListView<T extends Item> extends StatelessWidget {
           if (mode == LoadStatus.loading) {
             body = const CustomCircularProgressIndicator();
           } else if (mode == LoadStatus.failed) {
-            body = const Text('loading failed.');
+            body = const Text('加载失败。');
           } else {
             body = const SizedBox.shrink();
           }

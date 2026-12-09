@@ -24,7 +24,7 @@ class ItemMenuSheet extends StatelessWidget {
             if (actions[action] case final Widget widget) widget,
           ListTile(
             leading: const Icon(Icons.close),
-            title: const Text('Cancel'),
+            title: const Text('取消'),
             onTap: onCancel,
           ),
         ],

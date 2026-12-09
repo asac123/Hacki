@@ -39,16 +39,16 @@ class OfflineBanner extends StatelessWidget {
                       barrierDismissible: false,
                       builder: (BuildContext context) {
                         return AlertDialog(
-                          title: const Text('Exit offline mode?'),
+                          title: const Text('退出离线模式？'),
                           actions: <Widget>[
                             TextButton(
                               onPressed: () => context.pop(false),
-                              child: const Text('Cancel'),
+                              child: const Text('取消'),
                             ),
                             TextButton(
                               onPressed: () => context.pop(true),
                               child: const Text(
-                                'Yes',
+                                '是',
                                 style: TextStyle(color: Palette.red),
                               ),
                             ),
@@ -66,7 +66,7 @@ class OfflineBanner extends StatelessWidget {
                       }
                     });
                   },
-                  child: const Text('Exit'),
+                  child: const Text('退出'),
                 )
               else
                 Container(),
