@@ -132,7 +132,7 @@ mixin ItemActionMixin<T extends StatefulWidget> on State<T> {
             children: <Widget>[
               ListTile(
                 onTap: () => context.pop('image'),
-                title: const Text('Share as image'),
+                title: const Text('分享为图片'),
               ),
               if (item.url.isNotEmpty)
                 ListTile(
@@ -176,11 +176,11 @@ mixin ItemActionMixin<T extends StatefulWidget> on State<T> {
           actions: <Widget>[
             TextButton(
               onPressed: () => context.pop(false),
-              child: const Text('Cancel'),
+              child: const Text('取消'),
             ),
             TextButton(
               onPressed: () => context.pop(true),
-              child: const Text('Yes'),
+              child: const Text('是'),
             ),
           ],
         );
@@ -209,11 +209,11 @@ mixin ItemActionMixin<T extends StatefulWidget> on State<T> {
           actions: <Widget>[
             TextButton(
               onPressed: () => context.pop(false),
-              child: const Text('Cancel'),
+              child: const Text('取消'),
             ),
             TextButton(
               onPressed: () => context.pop(true),
-              child: const Text('Yes'),
+              child: const Text('是'),
             ),
           ],
         );
