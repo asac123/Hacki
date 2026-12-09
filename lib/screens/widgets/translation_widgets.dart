@@ -153,12 +153,23 @@ class _TranslatableTextState extends State<TranslatableText> {
     if (!TranslationService.needsTranslation(_sourceText)) {
       return const SizedBox.shrink();
     }
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
     final TextStyle translatedStyle =
         widget.translatedStyle ?? DefaultTextStyle.of(context).style;
+    final bool showBlock =
+        widget.isBlock && _showTranslation && _translated != null;
+    // 卡片内的译文颜色必须取自与卡片背景同一色系的 onSurface。
+    // 之前译文用 ambient 样式、卡片背景用 surfaceContainerLow，两者色系不一致时
+    // （深色模式下浅色字落在浅色卡片上）文字几乎看不见。
+    final TextStyle blockTranslatedStyle =
+        translatedStyle.copyWith(color: colorScheme.onSurface);
     final Widget translation = _showTranslation && _translated != null
         ? Padding(
             padding: const EdgeInsets.only(top: 4),
-            child: Text(_translated!, style: translatedStyle),
+            child: Text(
+              _translated!,
+              style: showBlock ? blockTranslatedStyle : translatedStyle,
+            ),
           )
         : const SizedBox.shrink();
     final Widget toggle = InkWell(
@@ -172,7 +183,7 @@ class _TranslatableTextState extends State<TranslatableText> {
             Icon(
               Icons.translate,
               size: 13,
-              color: Theme.of(context).colorScheme.primary,
+              color: colorScheme.primary,
             ),
             const SizedBox(width: 4),
             Text(
@@ -185,7 +196,7 @@ class _TranslatableTextState extends State<TranslatableText> {
                   : '翻译',
               style: TextStyle(
                 fontSize: 12,
-                color: Theme.of(context).colorScheme.primary,
+                color: colorScheme.primary,
               ),
             ),
           ],
@@ -197,13 +208,13 @@ class _TranslatableTextState extends State<TranslatableText> {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[translation, toggle],
     );
-    if (widget.isBlock && _showTranslation && _translated != null) {
+    if (showBlock) {
       return Container(
         width: double.infinity,
         margin: const EdgeInsets.only(top: 6),
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surfaceContainerLow,
+          color: colorScheme.surfaceContainerLow,
           borderRadius: BorderRadius.circular(8),
         ),
         child: content,
