@@ -37,7 +37,7 @@ class InboxView extends StatelessWidget {
             unreadCommentsIds.isNotEmpty)
           TextButton(
             onPressed: onMarkAllAsReadTapped,
-            child: const Text('Mark all as read'),
+            child: const Text('全部标为已读'),
           ),
         Expanded(
           child: SmartRefresher(
@@ -55,7 +55,7 @@ class InboxView extends StatelessWidget {
                 if (mode == LoadStatus.loading) {
                   body = const CustomCircularProgressIndicator();
                 } else if (mode == LoadStatus.failed) {
-                  body = const Text('loading failed.');
+                  body = const Text('加载失败。');
                 } else {
                   body = const SizedBox.shrink();
                 }

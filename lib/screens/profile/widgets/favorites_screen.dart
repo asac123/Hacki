@@ -59,7 +59,7 @@ class FavoritesScreen extends StatelessWidget {
                               strokeWidth: Dimens.pt2,
                             ),
                           )
-                        : const Text('Sync from Hacker News'),
+                        : const Text('从 Hacker News 同步'),
                   );
                 },
               ),
