@@ -38,7 +38,7 @@ class _PinsScreenState extends State<PinsScreen> {
       appBar: AppBar(
         backgroundColor: Theme.of(context).canvasColor,
         elevation: Dimens.zero,
-        title: const Text('Pins'),
+        title: const Text('置顶'),
         actions: <Widget>[
           IconButton(
             icon: Icon(
@@ -51,15 +51,15 @@ class _PinsScreenState extends State<PinsScreen> {
                 context: context,
                 builder: (BuildContext context) {
                   return AlertDialog(
-                    title: const Text('Remove all pins?'),
+                    title: const Text('移除全部置顶？'),
                     actions: <Widget>[
                       TextButton(
                         onPressed: () => context.pop(false),
-                        child: const Text('Cancel'),
+                        child: const Text('取消'),
                       ),
                       TextButton(
                         onPressed: () => context.pop(true),
-                        child: const Text('Yes'),
+                        child: const Text('是'),
                       ),
                     ],
                   );
