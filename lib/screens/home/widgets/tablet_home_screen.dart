@@ -162,7 +162,7 @@ class _TabletStoryView extends StatelessWidget {
           child: ColoredBox(
             color: Theme.of(context).canvasColor,
             child: const Center(
-              child: Text('Tap on story tile to view its comments.'),
+              child: Text('点帖子卡片查看评论。'),
             ),
           ),
         );
