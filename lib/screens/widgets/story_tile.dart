@@ -52,7 +52,7 @@ class StoryTile extends StatelessWidget {
   Widget build(BuildContext context) {
     if (story.hidden) return const SizedBox.shrink();
     final bool autoTranslateTitles = context
-        .read<PreferenceCubit>()
+        .watch<PreferenceCubit>()
         .state
         .isAutoTranslateTitlesEnabled;
     if (shouldShowWebPreview) {
