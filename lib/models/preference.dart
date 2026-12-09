@@ -670,7 +670,7 @@ final class AutoTranslateTitlesPreference extends BooleanPreference {
   const AutoTranslateTitlesPreference({bool? val})
     : super(val: val ?? _autoTranslateTitlesDefaultValue);
 
-  static const bool _autoTranslateTitlesDefaultValue = false;
+  static const bool _autoTranslateTitlesDefaultValue = true;
 
   @override
   AutoTranslateTitlesPreference copyWith({required bool? val}) {
@@ -691,7 +691,7 @@ final class AutoTranslateCommentsPreference extends BooleanPreference {
   const AutoTranslateCommentsPreference({bool? val})
     : super(val: val ?? _autoTranslateCommentsDefaultValue);
 
-  static const bool _autoTranslateCommentsDefaultValue = false;
+  static const bool _autoTranslateCommentsDefaultValue = true;
 
   @override
   AutoTranslateCommentsPreference copyWith({required bool? val}) {
