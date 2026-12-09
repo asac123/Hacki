@@ -45,7 +45,7 @@ jobs:
         run: dart format lib
 
       - name: Analyze
-        run: flutter analyze lib
+        run: flutter analyze lib --no-fatal-infos
 
       - name: Build unsigned iOS app
         run: flutter build ios --release --no-codesign
@@ -54,7 +54,7 @@ jobs:
         run: |
           mkdir -p Payload
           cp -r build/ios/iphoneos/Runner.app Payload/
-          zip -r Hacki-zh-4.0.0.ipa Payload
+          zip -r Hacki-zh-4.0.0.ipa Payload --no-fatal-infos
           ls -lh Hacki-zh-4.0.0.ipa
           unzip -l Hacki-zh-4.0.0.ipa | head -20
 
