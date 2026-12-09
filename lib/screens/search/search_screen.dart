@@ -107,7 +107,7 @@ class _SearchScreenState extends State<SearchScreen> with ItemActionMixin {
                         if (mode == LoadStatus.loading) {
                           body = const CustomCircularProgressIndicator();
                         } else if (mode == LoadStatus.failed) {
-                          body = const Text('loading failed.');
+                          body = const Text('加载失败。');
                         } else {
                           body = const SizedBox.shrink();
                         }
@@ -144,7 +144,7 @@ class _SearchScreenState extends State<SearchScreen> with ItemActionMixin {
                                 ).colorScheme.primary,
                                 autocorrect: false,
                                 decoration: const InputDecoration(
-                                  hintText: 'Search Hacker News',
+                                  hintText: '搜索 Hacker News',
                                 ),
                                 onChanged: (String val) {
                                   debouncer.run(() {
@@ -281,7 +281,7 @@ class _SearchScreenState extends State<SearchScreen> with ItemActionMixin {
                                                 DateTimeRangeFilter
                                               >(),
                                           selected: false,
-                                          label: '''reset''',
+                                          label: '''重置''',
                                         ),
                                         const SizedBox(width: Dimens.pt8),
                                       ],
@@ -326,7 +326,7 @@ class _SearchScreenState extends State<SearchScreen> with ItemActionMixin {
                                         .read<SearchCubit>()
                                         .onSortToggled(),
                                     selected: state.params.sorted,
-                                    label: '''newest first''',
+                                    label: '''最新在前''',
                                   ),
                                   SizedBoxes.pt8,
                                   CustomChip(
@@ -334,7 +334,7 @@ class _SearchScreenState extends State<SearchScreen> with ItemActionMixin {
                                         .read<SearchCubit>()
                                         .onExactMatchToggled(),
                                     selected: state.params.exactMatch,
-                                    label: '''exact match''',
+                                    label: '''精确匹配''',
                                   ),
                                   SizedBoxes.pt8,
                                 ],
