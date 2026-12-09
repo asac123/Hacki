@@ -27,8 +27,11 @@ enum DateDisplayFormat {
   String convertToString(int timestamp) {
     final bool isTimeAgo = this == timeAgo;
 
-    if (!isTimeAgo && _cache.containsKey(timestamp)) {
-      return _cache[timestamp] ?? 'This is wrong';
+    if (!isTimeAgo) {
+      final String? cached = _cache[timestamp];
+      if (cached != null) {
+        return cached;
+      }
     }
 
     int updatedTimeStamp = timestamp;
@@ -44,12 +47,19 @@ enum DateDisplayFormat {
       final String defaultLocale = Platform.localeName;
       final DateFormat formatter = DateFormat(name, defaultLocale).add_Hm();
       final String dateString = formatter.format(date);
+      if (_cache.length >= _maxCacheEntries) {
+        _cache.remove(_cache.keys.first);
+      }
       _cache[timestamp] = dateString;
       return dateString;
     }
   }
 
   static void clearCache() => _cache.clear();
+
+  /// Cap the formatted-date cache so a long session does not grow it
+  /// without bound; the oldest entry is dropped when it is full.
+  static const int _maxCacheEntries = 500;
 
   static Map<int, String> _cache = <int, String>{};
 }
