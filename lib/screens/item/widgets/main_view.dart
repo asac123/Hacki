@@ -321,7 +321,7 @@ class MainView extends StatelessWidget {
             },
           );
         },
-        label: 'Log in',
+        label: '登录',
       );
     }
   }
@@ -367,7 +367,7 @@ class MainView extends StatelessWidget {
             },
           );
         },
-        label: 'Log in',
+        label: '登录',
       );
     }
   }
@@ -471,7 +471,7 @@ class MainView extends StatelessWidget {
                   .fontSize
                   .fontSize;
               return AlertDialog(
-                title: Text('About $username'),
+                title: Text('关于 $username'),
                 content: state.status == Status.inProgress
                     ? const SizedBox(
                         height: Dimens.pt40,
@@ -481,7 +481,7 @@ class MainView extends StatelessWidget {
                     ? const Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: <Widget>[
-                          Text('empty', style: TextStyle(color: Palette.grey)),
+                          Text('空', style: TextStyle(color: Palette.grey)),
                         ],
                       )
                     : SelectableLinkify(
@@ -496,7 +496,7 @@ class MainView extends StatelessWidget {
                         semanticsLabel: state.user.about,
                       ),
                 actions: <Widget>[
-                  TextButton(onPressed: context.pop, child: const Text('Okay')),
+                  TextButton(onPressed: context.pop, child: const Text('好的')),
                 ],
               );
             },
@@ -617,7 +617,9 @@ class _ParentItemSection extends StatelessWidget {
                   BlocBuilder<PreferenceCubit, PreferenceState>(
                     buildWhen:
                         (PreferenceState previous, PreferenceState current) =>
-                            previous.fontSize != current.fontSize,
+                            previous.fontSize != current.fontSize ||
+                            previous.isAutoTranslateCommentsEnabled !=
+                                current.isAutoTranslateCommentsEnabled,
                     builder: (BuildContext context, PreferenceState prefState) {
                       final double fontSize = prefState.fontSize.fontSize;
                       return Column(
@@ -706,13 +708,27 @@ class _ParentItemSection extends StatelessWidget {
                                   padding: const EdgeInsets.only(
                                     left: Dimens.pt8,
                                     bottom: Dimens.pt8,
+                                    right: Dimens.pt8,
                                   ),
-                                  child: ItemText(
-                                    item: item,
-                                    textScaler: MediaQuery.of(
-                                      context,
-                                    ).textScaler,
-                                    selectable: true,
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: <Widget>[
+                                      ItemText(
+                                        item: item,
+                                        textScaler: MediaQuery.of(
+                                          context,
+                                        ).textScaler,
+                                        selectable: true,
+                                      ),
+                                      TranslatableText(
+                                        text: item.text,
+                                        isHtml: true,
+                                        autoTranslate: prefState
+                                            .isAutoTranslateCommentsEnabled,
+                                        isBlock: true,
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ),
@@ -738,7 +754,7 @@ class _ParentItemSection extends StatelessWidget {
             Center(
               child: TextButton(
                 onPressed: () => context.read<CommentsCubit>().loadAll(item),
-                child: const Text('View all comments'),
+                child: const Text('查看全部评论'),
               ),
             ),
             const Divider(height: Dimens.zero),
@@ -842,7 +858,7 @@ class _ParentItemSection extends StatelessWidget {
               state.status == CommentsStatus.allLoaded) ...<Widget>[
             const SizedBox(height: 240),
             const Center(
-              child: Text('Nothing yet', style: TextStyle(color: Palette.grey)),
+              child: Text('暂无内容', style: TextStyle(color: Palette.grey)),
             ),
             SizedBox(height: MediaQuery.of(context).size.height - 240),
           ],
