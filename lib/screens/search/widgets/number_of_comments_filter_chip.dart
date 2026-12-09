@@ -101,7 +101,7 @@ class _NumberOfCommentsDialogState extends State<_NumberOfCommentsDialog> {
             cursorColor: Theme.of(context).colorScheme.primary,
             keyboardType: TextInputType.number,
             autocorrect: false,
-            decoration: const InputDecoration(hintText: 'Number of comments'),
+            decoration: const InputDecoration(hintText: '评论数'),
             inputFormatters: <TextInputFormatter>[
               FilteringTextInputFormatter.digitsOnly,
             ],
@@ -115,7 +115,7 @@ class _NumberOfCommentsDialogState extends State<_NumberOfCommentsDialog> {
             children: <Widget>[
               TextButton(
                 onPressed: () => context.pop(widget.filter),
-                child: const Text('Cancel'),
+                child: const Text('取消'),
               ),
               TextButton(
                 onPressed: () => context.pop(),
@@ -134,7 +134,7 @@ class _NumberOfCommentsDialogState extends State<_NumberOfCommentsDialog> {
                   );
                   context.pop(filter);
                 },
-                child: const Text('Confirm'),
+                child: const Text('确定'),
               ),
             ],
           ),

@@ -4,10 +4,10 @@ import 'package:material_ui/material_ui.dart';
 typedef DateRangeCallback = void Function(DateTime, DateTime);
 
 enum CustomDateTimeRange {
-  pastDay(Duration(days: 1), label: 'past day'),
-  pastWeek(Duration(days: 7), label: 'past week'),
-  pastMonth(Duration(days: 31), label: 'past month'),
-  pastYear(Duration(days: 365), label: 'past year');
+  pastDay(Duration(days: 1), label: '过去一天'),
+  pastWeek(Duration(days: 7), label: '过去一周'),
+  pastMonth(Duration(days: 31), label: '过去一月'),
+  pastYear(Duration(days: 365), label: '过去一年');
 
   const CustomDateTimeRange(this.duration, {required this.label});
 

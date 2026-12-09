@@ -112,7 +112,7 @@ class _PointsDialogState extends State<_PointsDialog> {
             children: <Widget>[
               TextButton(
                 onPressed: () => context.pop(widget.filter),
-                child: const Text('Cancel'),
+                child: const Text('取消'),
               ),
               TextButton(
                 onPressed: () => context.pop(),
@@ -130,7 +130,7 @@ class _PointsDialogState extends State<_PointsDialog> {
                   );
                   context.pop(filter);
                 },
-                child: const Text('Confirm'),
+                child: const Text('确定'),
               ),
             ],
           ),

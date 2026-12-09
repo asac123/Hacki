@@ -59,7 +59,7 @@ class PostedByFilterChip extends StatelessWidget {
                 children: <Widget>[
                   TextButton(
                     onPressed: () => context.pop(filter?.author),
-                    child: const Text('Cancel'),
+                    child: const Text('取消'),
                   ),
                   TextButton(
                     onPressed: () => context.pop(),
@@ -70,7 +70,7 @@ class PostedByFilterChip extends StatelessWidget {
                       final String text = usernameController.text.trim();
                       context.pop(text.isEmpty ? null : text);
                     },
-                    child: const Text('Confirm'),
+                    child: const Text('确定'),
                   ),
                 ],
               ),
