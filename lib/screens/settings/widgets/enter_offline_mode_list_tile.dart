@@ -16,7 +16,7 @@ class EnterOfflineModeListTile extends StatelessWidget {
         return SwitchListTile(
           value: state.isOfflineReading,
           activeThumbColor: Theme.of(context).colorScheme.primary,
-          title: const Text('Offline Mode'),
+          title: const Text('离线模式'),
           onChanged: (bool value) {
             HapticFeedbackUtils.light();
             context.read<StoriesBloc>().add(

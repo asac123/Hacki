@@ -142,20 +142,20 @@ class OfflineListTile extends StatelessWidget {
     showDialog<bool>(
       context: context,
       builder: (BuildContext context) => AlertDialog(
-        title: const Text('Download web pages as well?'),
-        content: const Text('It will take longer time.'),
+        title: const Text('同时下载网页吗？'),
+        content: const Text('会花更长时间。'),
         actions: <Widget>[
           TextButton(
             onPressed: () => context.pop(),
-            child: const Text('Cancel'),
+            child: const Text('取消'),
           ),
           TextButton(
             onPressed: () => context.pop(false),
-            child: const Text('No'),
+            child: const Text('否'),
           ),
           TextButton(
             onPressed: () => context.pop(true),
-            child: const Text('Yes'),
+            child: const Text('是'),
           ),
         ],
       ),

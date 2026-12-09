@@ -21,7 +21,7 @@ class TextScaleFactorSettings extends StatelessWidget {
             Row(
               children: <Widget>[
                 const SizedBox(width: Dimens.pt16),
-                Text('Text scale factor: $label'),
+                Text('文字缩放：$label'),
                 const Spacer(),
               ],
             ),

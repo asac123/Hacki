@@ -23,7 +23,7 @@ class _TabBarSettingsState extends State<TabBarSettings> {
         const Row(
           children: <Widget>[
             SizedBox(width: Dimens.pt16),
-            Text('Default tab bar'),
+            Text('默认标签栏'),
             Spacer(),
           ],
         ),

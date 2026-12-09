@@ -54,7 +54,7 @@ class _ProxySettingsDialogState extends State<ProxySettingsDialog> {
           children: <Widget>[
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Use Proxy'),
+              title: const Text('使用代理'),
               value: _isEnabled,
               activeThumbColor: primaryColor,
               onChanged: (bool val) {
@@ -104,10 +104,10 @@ class _ProxySettingsDialogState extends State<ProxySettingsDialog> {
         ),
       ),
       actions: <Widget>[
-        TextButton(onPressed: context.pop, child: const Text('Cancel')),
+        TextButton(onPressed: context.pop, child: const Text('取消')),
         TextButton(
           onPressed: _isSaving ? null : _onSaveTapped,
-          child: const Text('Save'),
+          child: const Text('保存'),
         ),
       ],
     );
