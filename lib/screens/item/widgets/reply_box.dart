@@ -175,12 +175,12 @@ class _ReplyBoxState extends State<ReplyBox> with ItemActionMixin {
                                     barrierDismissible: false,
                                     builder: (BuildContext context) =>
                                         AlertDialog(
-                                          title: const Text('Abort editing?'),
+                                          title: const Text('放弃编辑？'),
                                           actions: <Widget>[
                                             TextButton(
                                               onPressed: context.pop,
                                               child: const Text(
-                                                'No',
+                                                '否',
                                                 style: TextStyle(
                                                   color: Palette.red,
                                                 ),
@@ -191,7 +191,7 @@ class _ReplyBoxState extends State<ReplyBox> with ItemActionMixin {
                                                 context.pop();
                                                 onCloseTapped();
                                               },
-                                              child: const Text('Yes'),
+                                              child: const Text('是'),
                                             ),
                                           ],
                                         ),

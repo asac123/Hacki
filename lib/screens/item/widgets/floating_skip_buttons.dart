@@ -257,7 +257,7 @@ class _BackButton extends StatelessWidget {
       builder: (BuildContext context, bool canNavigateBack) {
         return _NavigationHistoryButton(
           icon: Icons.turn_left,
-          tooltip: 'Back to previous position',
+          tooltip: '回到上一个位置',
           isEnabled: canNavigateBack,
           isDragging: isDragging,
           onPressed: context.read<CommentsCubit>().navigateBack,
@@ -279,7 +279,7 @@ class _ForwardButton extends StatelessWidget {
       builder: (BuildContext context, bool canNavigateForward) {
         return _NavigationHistoryButton(
           icon: Icons.turn_right,
-          tooltip: 'Forward to next position',
+          tooltip: '前进到下一个位置',
           isEnabled: canNavigateForward,
           isDragging: isDragging,
           onPressed: context.read<CommentsCubit>().navigateForward,

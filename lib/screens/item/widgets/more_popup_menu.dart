@@ -56,7 +56,7 @@ class MorePopupMenu extends StatelessWidget {
               content: SnackBarMessages.notLoggedInNoVoting,
               persist: false,
               action: onLoginTapped,
-              label: 'Log in',
+              label: '登录',
             );
           } else if (voteState.status == VoteStatus.failureBeHumble) {
             context.showSnackBar(
@@ -111,7 +111,7 @@ class MorePopupMenu extends StatelessWidget {
                               builder: (BuildContext context) => AlertDialog(
                                 semanticLabel:
                                     '''About ${state.user.id}. ${state.user.about}''',
-                                title: Text('About ${state.user.id}'),
+                                title: Text('关于 ${state.user.id}'),
                                 content: state.user.about.isEmpty
                                     ? const Row(
                                         mainAxisAlignment:
@@ -146,11 +146,11 @@ class MorePopupMenu extends StatelessWidget {
                                       context.pop();
                                       onSearchUserTapped(context);
                                     },
-                                    child: const Text('Search'),
+                                    child: const Text('搜索'),
                                   ),
                                   TextButton(
                                     onPressed: context.pop,
-                                    child: const Text('Okay'),
+                                    child: const Text('好的'),
                                   ),
                                 ],
                               ),
@@ -163,7 +163,7 @@ class MorePopupMenu extends StatelessWidget {
                 ),
                 ItemMenuAction.searchOnHackerNews: ListTile(
                   leading: const Icon(Icons.search),
-                  title: const Text('Search on HN'),
+                  title: const Text('在 HN 搜索'),
                   onTap: () {
                     context.pop();
                     onSearchUserTapped(context);
@@ -172,13 +172,13 @@ class MorePopupMenu extends StatelessWidget {
                 if (onSearchInThreadTapped != null)
                   ItemMenuAction.searchInThread: ListTile(
                     leading: const Icon(Icons.manage_search),
-                    title: const Text('Search in thread'),
+                    title: const Text('在帖子内搜索'),
                     onTap: onSearchInThreadTapped,
                   ),
                 if (onReplyTapped != null)
                   ItemMenuAction.reply: ListTile(
                     leading: const Icon(Icons.message),
-                    title: const Text('Reply'),
+                    title: const Text('回复'),
                     onTap: () {
                       context.pop();
                       onReplyTapped?.call();
@@ -233,32 +233,32 @@ class MorePopupMenu extends StatelessWidget {
                             ? Theme.of(context).colorScheme.primary
                             : null,
                       ),
-                      title: Text(isFav ? 'Unfavorite' : 'Favorite'),
+                      title: Text(isFav ? '取消收藏' : '收藏'),
                       onTap: () => context.pop(MenuAction.fav),
                     );
                   },
                 ),
                 ItemMenuAction.share: ListTile(
                   leading: const Icon(FeatherIcons.share),
-                  title: const Text('Share'),
+                  title: const Text('分享'),
                   onTap: () => context.pop(MenuAction.share),
                 ),
                 ItemMenuAction.flag: ListTile(
                   leading: const Icon(Icons.local_police),
-                  title: const Text('Flag'),
+                  title: const Text('举报'),
                   onTap: () => context.pop(MenuAction.flag),
                 ),
                 ItemMenuAction.block: ListTile(
                   leading: Icon(
                     isBlocked ? Icons.visibility : Icons.visibility_off,
                   ),
-                  title: Text(isBlocked ? 'Unblock' : 'Block'),
+                  title: Text(isBlocked ? '取消屏蔽' : '屏蔽'),
                   onTap: () => context.pop(MenuAction.block),
                 ),
                 if (onViewInSeparateThreadTapped != null && item is Comment)
                   ItemMenuAction.viewInSeparateThread: ListTile(
                     leading: const Icon(Icons.list),
-                    title: const Text('View In Separate Thread'),
+                    title: const Text('在新帖子中查看'),
                     onTap: () {
                       context.pop();
                       onViewInSeparateThreadTapped?.call();
@@ -266,7 +266,7 @@ class MorePopupMenu extends StatelessWidget {
                   ),
                 ItemMenuAction.viewInBrowser: ListTile(
                   leading: const Icon(Icons.open_in_browser),
-                  title: const Text('View in Browser'),
+                  title: const Text('在浏览器打开'),
                   onTap: () {
                     context.pop();
                     final String url =

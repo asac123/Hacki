@@ -143,7 +143,7 @@ class _LoginDialogState extends State<LoginDialog> with ItemActionMixin {
                         context.pop();
                         context.read<AuthBloc>().add(AuthInitialize());
                       },
-                      child: const Text('Cancel'),
+                      child: const Text('取消'),
                     ),
                     ElevatedButton(
                       onPressed: () {
@@ -165,7 +165,7 @@ class _LoginDialogState extends State<LoginDialog> with ItemActionMixin {
                         ),
                       ),
                       child: Text(
-                        'Log in',
+                        '登录',
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           color: Theme.of(context).colorScheme.onPrimary,

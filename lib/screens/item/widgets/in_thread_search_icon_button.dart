@@ -36,7 +36,7 @@ class InThreadSearchIconButton extends StatelessWidget {
           feature: DiscoverableFeature.searchInThread,
           contentLocation: ContentLocation.below,
           child: IconButton(
-            tooltip: 'Search in thread',
+            tooltip: '在帖子内搜索',
             icon: Icon(
               Icons.search,
               color: Theme.of(context).colorScheme.onSurface,
@@ -142,7 +142,7 @@ class _InThreadSearchViewState extends State<_InThreadSearchView> {
                         cursorColor: Theme.of(context).colorScheme.primary,
                         autocorrect: false,
                         decoration: InputDecoration(
-                          hintText: 'Search in this thread',
+                          hintText: '在本帖内搜索',
                           suffixText: '${state.matchedComments.length} results',
                         ),
                         onChanged: (String text) => debouncer.run(
@@ -174,7 +174,7 @@ class _InThreadSearchViewState extends State<_InThreadSearchView> {
                     const SizedBox(width: Dimens.pt12),
                     CustomChip(
                       selected: state.inThreadSearchAuthor == state.item.by,
-                      label: 'by OP',
+                      label: '楼主发的',
                       onSelected: (bool value) {
                         if (value) {
                           widget.commentsCubit.search(
@@ -195,7 +195,7 @@ class _InThreadSearchViewState extends State<_InThreadSearchView> {
                       CustomChip(
                         selected:
                             state.inThreadSearchAuthor == authState.username,
-                        label: 'by me',
+                        label: '我发的',
                         onSelected: (bool value) {
                           if (value) {
                             widget.commentsCubit.search(
