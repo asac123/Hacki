@@ -54,7 +54,7 @@ jobs:
         run: |
           mkdir -p Payload
           cp -r build/ios/iphoneos/Runner.app Payload/
-          zip -r Hacki-zh-4.0.0.ipa Payload --no-fatal-infos
+          zip -r Hacki-zh-4.0.0.ipa Payload
           ls -lh Hacki-zh-4.0.0.ipa
           unzip -l Hacki-zh-4.0.0.ipa | head -20
 
