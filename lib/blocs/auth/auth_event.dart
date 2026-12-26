@@ -7,6 +7,11 @@ class AuthInitialize extends AuthEvent {
   List<Object?> get props => <Object?>[];
 }
 
+class _AuthLoadProfile extends AuthEvent {
+  @override
+  List<Object?> get props => <Object?>[];
+}
+
 class AuthLogin extends AuthEvent {
   AuthLogin({required this.username, required this.password});
 
@@ -23,9 +28,23 @@ class AuthToggleAgreeToEULA extends AuthEvent {
 }
 
 class AuthFlag extends AuthEvent {
-  AuthFlag({required this.item});
+  AuthFlag({required this.item, this.unflag = false, this.onResult});
 
   final Item item;
+  final bool unflag;
+  final void Function({required bool success})? onResult;
+
+  @override
+  List<Object?> get props => <Object?>[item, unflag];
+}
+
+class AuthVouch extends AuthEvent {
+  AuthVouch({required this.item, this.onResult});
+
+  final Item item;
+
+  /// Called with whether Hacker News accepted the vouch.
+  final void Function({required bool success})? onResult;
 
   @override
   List<Object?> get props => <Object?>[item];

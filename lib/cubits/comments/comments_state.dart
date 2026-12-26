@@ -20,6 +20,7 @@ class CommentsState extends Equatable {
     required this.inThreadSearchAuthor,
     required this.inThreadSearchStatus,
     required this.isNewInSearchSelected,
+    required this.isDeadInSearchSelected,
     required this.maxLevel,
     required this.navigationStack,
     required this.navigationIndex,
@@ -43,6 +44,7 @@ class CommentsState extends Equatable {
        inThreadSearchAuthor = '',
        inThreadSearchStatus = Status.idle,
        isNewInSearchSelected = false,
+       isDeadInSearchSelected = false,
        maxLevel = 0,
        navigationStack = <NavigationAnchor>[],
        navigationIndex = -1,
@@ -63,6 +65,9 @@ class CommentsState extends Equatable {
   final String inThreadSearchAuthor;
   final Status inThreadSearchStatus;
   final bool isNewInSearchSelected;
+
+  /// Whether the in-thread search only lists dead comments.
+  final bool isDeadInSearchSelected;
   final int maxLevel;
 
   /// The positions the user has jumped from and to in this thread, in
@@ -81,7 +86,7 @@ class CommentsState extends Equatable {
   bool get canNavigateForward =>
       navigationIndex >= 0 && navigationIndex < navigationStack.length - 1;
 
-  /// Indexes of comments that matches the query for in-thread search.
+  /// Original comments matching the displayed text or author, in thread order.
   final List<Comment> matchedComments;
 
   CommentsState copyWith({
@@ -101,6 +106,7 @@ class CommentsState extends Equatable {
     String? inThreadSearchAuthor,
     Status? inThreadSearchStatus,
     bool? isNewInSearchSelected,
+    bool? isDeadInSearchSelected,
     int? maxLevel,
     List<NavigationAnchor>? navigationStack,
     int? navigationIndex,
@@ -125,6 +131,8 @@ class CommentsState extends Equatable {
       idToCommentMap: idToCommentMap ?? this.idToCommentMap,
       isNewInSearchSelected:
           isNewInSearchSelected ?? this.isNewInSearchSelected,
+      isDeadInSearchSelected:
+          isDeadInSearchSelected ?? this.isDeadInSearchSelected,
       maxLevel: maxLevel ?? this.maxLevel,
       navigationStack: navigationStack ?? this.navigationStack,
       navigationIndex: navigationIndex ?? this.navigationIndex,
@@ -238,6 +246,7 @@ class CommentsState extends Equatable {
     inThreadSearchStatus,
     idToCommentMap,
     isNewInSearchSelected,
+    isDeadInSearchSelected,
     maxLevel,
     navigationStack,
     navigationIndex,

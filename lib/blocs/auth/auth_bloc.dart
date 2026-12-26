@@ -1,15 +1,23 @@
+import 'dart:async';
+import 'dart:ui' show AppLifecycleState;
+
+import 'package:async/async.dart' show StreamGroup;
 import 'package:bloc/bloc.dart';
+import 'package:bloc_concurrency/bloc_concurrency.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:equatable/equatable.dart';
 import 'package:hacki/config/locator.dart';
 import 'package:hacki/extensions/extensions.dart';
 import 'package:hacki/models/models.dart';
 import 'package:hacki/repositories/repositories.dart';
+import 'package:hacki/services/app_lifecycle_service.dart';
 
 part 'auth_event.dart';
 part 'auth_state.dart';
 
 class AuthBloc extends Bloc<AuthEvent, AuthState> with Loggable {
   AuthBloc({
+    Stream<void>? profileRetries,
     AuthRepository? authRepository,
     PreferenceRepository? preferenceRepository,
     HackerNewsRepository? hackerNewsRepository,
@@ -23,10 +31,15 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> with Loggable {
            sembastRepository ?? locator.get<SembastRepository>(),
        super(const AuthState.init()) {
     on<AuthInitialize>(onInitialize);
+    on<_AuthLoadProfile>(_onLoadProfile, transformer: restartable());
     on<AuthLogin>(onLogin);
     on<AuthLogout>(onLogout);
     on<AuthToggleAgreeToEULA>(onToggleAgreeToEULA);
     on<AuthFlag>(onFlag);
+    on<AuthVouch>(onVouch);
+    _retrySubscription = (profileRetries ?? _profileRetries()).listen((_) {
+      if (state.isProfilePending) add(_AuthLoadProfile());
+    });
     add(AuthInitialize());
   }
 
@@ -34,30 +47,86 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> with Loggable {
   final PreferenceRepository _preferenceRepository;
   final HackerNewsRepository _hackerNewsRepository;
   final SembastRepository _sembastRepository;
+  late final StreamSubscription<void> _retrySubscription;
+
+  static Stream<void> _profileRetries() => StreamGroup.merge(<Stream<void>>[
+    // Both platforms send the current status on subscription.
+    // AuthInitialize already starts the first profile request.
+    Connectivity().onConnectivityChanged
+        .skip(1)
+        .where(
+          (List<ConnectivityResult> results) => results.any(
+            (ConnectivityResult result) => result != ConnectivityResult.none,
+          ),
+        ),
+    // Android can miss connectivity changes while backgrounded.
+    locator.get<AppLifecycleService>().stream.where(
+      (AppLifecycleState state) => state == AppLifecycleState.resumed,
+    ),
+  ]);
+
+  @override
+  Future<void> close() async {
+    await _retrySubscription.cancel();
+    await super.close();
+  }
 
   Future<void> onInitialize(
     AuthInitialize event,
     Emitter<AuthState> emit,
   ) async {
-    await _authRepository.loggedIn.then((bool loggedIn) async {
-      if (loggedIn) {
-        final String? username = await _authRepository.username;
-        User? user = await _hackerNewsRepository.fetchUser(id: username!);
+    final String? username = await _authRepository.loggedIn
+        ? await _authRepository.username
+        : null;
+    if (isClosed || emit.isDone) return;
 
-        /// According to Hacker News' API documentation,
-        /// if user has no public activity (posting a comment or story),
-        /// then it will not be available from the API.
-        user ??= User.emptyWithId(username);
+    if (username == null) {
+      logInfo('no previous session found.');
+      emit(const AuthState.init().copyWith(agreedToEULA: state.agreedToEULA));
+      return;
+    }
 
-        logInfo('silently logged in as ${user.id}.');
-        emit(
-          state.copyWith(isLoggedIn: true, user: user, status: Status.success),
-        );
-      } else {
-        logInfo('no previous session found.');
-        emit(state.copyWith(isLoggedIn: false, status: Status.success));
-      }
-    });
+    // Restore the saved account before requesting its public profile.
+    // The request can stall or fail when the app starts offline.
+    if (!state.isLoggedIn || state.username != username) {
+      final Set<int> flags = await _loadFlags(username);
+      if (isClosed || emit.isDone) return;
+      emit(
+        state.copyWith(
+          user: User.emptyWithId(username),
+          flaggedItemIds: flags,
+          isLoggedIn: true,
+          isProfilePending: true,
+          status: Status.success,
+        ),
+      );
+    }
+    add(_AuthLoadProfile());
+  }
+
+  Future<void> _onLoadProfile(
+    _AuthLoadProfile event,
+    Emitter<AuthState> emit,
+  ) async {
+    if (!state.isLoggedIn) return;
+    final String username = state.username;
+    final User? user;
+    try {
+      user = await _hackerNewsRepository.fetchUser(id: username);
+    } on Exception catch (error) {
+      logInfo('could not load the saved profile: ${error.runtimeType}');
+      return;
+    }
+
+    if (emit.isDone || !state.isLoggedIn || state.username != username) return;
+
+    // Hacker News returns null for users with no public activity.
+    emit(
+      state.copyWith(
+        user: user ?? User.emptyWithId(username),
+        isProfilePending: false,
+      ),
+    );
   }
 
   Future<void> onToggleAgreeToEULA(
@@ -67,11 +136,62 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> with Loggable {
     emit(state.copyWith(agreedToEULA: !state.agreedToEULA));
   }
 
-  Future<void> onFlag(AuthFlag event, Emitter<AuthState> emit) async {
-    if (state.isLoggedIn) {
-      final bool flagged = event.item.dead;
-      await _authRepository.flag(id: event.item.id, flag: !flagged);
+  Future<Set<int>> _loadFlags(String username) async {
+    try {
+      return await _preferenceRepository.flaggedItemIds(username);
+    } on Exception catch (error) {
+      logError('failed to load flags: ${error.runtimeType}');
+      return const <int>{};
     }
+  }
+
+  Future<void> onFlag(AuthFlag event, Emitter<AuthState> emit) async {
+    bool success = false;
+
+    final bool removingSavedFlag =
+        event.unflag && state.flaggedItemIds.contains(event.item.id);
+    if (state.isLoggedIn &&
+        !event.item.deleted &&
+        (!event.item.dead || removingSavedFlag)) {
+      final String username = state.username;
+      final int id = event.item.id;
+      try {
+        success = await _authRepository.flag(id: id, unflag: event.unflag);
+      } on Object catch (e) {
+        logError('failed to update flag on $id: ${e.runtimeType}');
+      }
+
+      if (success && state.username == username && !emit.isDone) {
+        final Set<int> flags = <int>{...state.flaggedItemIds};
+        if (event.unflag) {
+          flags.remove(id);
+        } else {
+          flags.add(id);
+        }
+        emit(state.copyWith(flaggedItemIds: flags));
+        try {
+          await _preferenceRepository.updateFlaggedItemIds(username, flags);
+        } on Exception catch (error) {
+          logError('failed to save flags: ${error.runtimeType}');
+        }
+      }
+    }
+
+    event.onResult?.call(success: success);
+  }
+
+  Future<void> onVouch(AuthVouch event, Emitter<AuthState> emit) async {
+    bool success = false;
+
+    if (state.isLoggedIn) {
+      try {
+        success = await _authRepository.vouch(id: event.item.id);
+      } on Object catch (e) {
+        logError('failed to vouch for ${event.item.id}: ${e.runtimeType}');
+      }
+    }
+
+    event.onResult?.call(success: success);
   }
 
   Future<void> onLogin(AuthLogin event, Emitter<AuthState> emit) async {
@@ -87,10 +207,13 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> with Loggable {
         id: event.username,
       );
       logInfo('user logged in as ${user?.id}.');
+      final Set<int> flags = await _loadFlags(event.username);
       emit(
         state.copyWith(
           user: user ?? User.emptyWithId(event.username),
+          flaggedItemIds: flags,
           isLoggedIn: true,
+          isProfilePending: false,
           status: Status.success,
         ),
       );
@@ -106,7 +229,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> with Loggable {
     emit(
       state.copyWith(
         user: const User.empty(),
+        flaggedItemIds: const <int>{},
         isLoggedIn: false,
+        isProfilePending: false,
         agreedToEULA: false,
       ),
     );
@@ -115,4 +240,17 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> with Loggable {
 
   @override
   String get logIdentifier => 'AuthBloc';
+}
+
+extension AuthProfileStream on AuthBloc {
+  /// Profile and sign-in changes that can trigger account-specific requests.
+  ///
+  /// Updating a flag should not reload the user's submissions.
+  Stream<AuthState> get profileReadyStream => stream
+      .where((AuthState state) => !state.isProfilePending)
+      .distinct(
+        (AuthState previous, AuthState current) =>
+            previous.user == current.user &&
+            previous.isLoggedIn == current.isLoggedIn,
+      );
 }

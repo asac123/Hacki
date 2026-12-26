@@ -5,6 +5,7 @@ import android.graphics.BitmapFactory
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
+import com.jiaqifeng.hacki.widget.StoryWidgetProvider
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -13,9 +14,37 @@ import java.io.FileOutputStream
 
 class MainActivity : FlutterActivity() {
     private val CHANNEL = "image_saver"
+    private var widgetChannel: MethodChannel? = null
+    private var translationChannel: MethodChannel? = null
+    private var translationHandler: CommentTranslationHandler? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+
+        translationChannel?.setMethodCallHandler(null)
+        translationHandler?.close()
+        translationHandler = CommentTranslationHandler()
+        translationChannel = MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "hacki/translation",
+        ).also { it.setMethodCallHandler(translationHandler) }
+
+        widgetChannel = MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "hacki/story_widget",
+        ).also { channel ->
+            channel.setMethodCallHandler { call, result ->
+                val theme = call.arguments as? String
+                when {
+                    call.method != "updateTheme" -> result.notImplemented()
+                    theme == null -> result.error("WIDGET_THEME", "Missing widget theme", null)
+                    else -> {
+                        StoryWidgetProvider.updateTheme(applicationContext, theme)
+                        result.success(null)
+                    }
+                }
+            }
+        }
 
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL)
             .setMethodCallHandler { call, result ->
@@ -28,6 +57,16 @@ class MainActivity : FlutterActivity() {
                     result.notImplemented()
                 }
             }
+    }
+
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        translationChannel?.setMethodCallHandler(null)
+        translationChannel = null
+        widgetChannel?.setMethodCallHandler(null)
+        widgetChannel = null
+        translationHandler?.close()
+        translationHandler = null
+        super.cleanUpFlutterEngine(flutterEngine)
     }
 
     private fun saveImageToGallery(bytes: ByteArray, name: String): Boolean {

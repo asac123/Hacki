@@ -23,6 +23,7 @@
         android:label="Hacki"
         android:icon="@mipmap/ic_launcher"
         android:allowBackup="true"
+        android:supportsRtl="true"
         android:fullBackupContent="@xml/backup_rules"
         android:usesCleartextTraffic="true"
         android:enableOnBackInvokedCallback="true">
@@ -67,6 +68,26 @@
                     android:scheme="https"
                     android:host="news.ycombinator.com"
                     android:pathPrefix="/item" />
+            </intent-filter>
+        </activity>
+        <receiver
+            android:name=".widget.StoryWidgetProvider"
+            android:label="@string/story_widget_name"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/story_widget_info" />
+        </receiver>
+        <activity
+            android:name=".widget.StoryWidgetConfigureActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.DeviceDefault.Dialog">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
             </intent-filter>
         </activity>
         <!-- Don't delete the meta-data below.

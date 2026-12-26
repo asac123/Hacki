@@ -5,9 +5,12 @@ import shared_preferences_foundation
 import flutter_local_notifications
 import flutter_secure_storage_darwin
 import Photos
+import WidgetKit
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
+    private var translationBridge: NativeTranslationBridge?
+
     override func application(
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
@@ -32,7 +35,31 @@ import Photos
 
     func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
         GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+        translationBridge = NativeTranslationBridge(
+            binaryMessenger: engineBridge.applicationRegistrar.messenger()
+        )
         WorkmanagerPlugin.register(with: engineBridge.pluginRegistry.registrar(forPlugin: "be.tramckrijte.workmanager.WorkmanagerPlugin")!)
+
+        let widgetChannel = FlutterMethodChannel(
+            name: "hacki/story_widget",
+            binaryMessenger: engineBridge.applicationRegistrar.messenger()
+        )
+        widgetChannel.setMethodCallHandler { call, result in
+            guard call.method == "updateTheme" else {
+                result(FlutterMethodNotImplemented)
+                return
+            }
+            guard let theme = call.arguments as? String,
+                  let defaults = UserDefaults(suiteName: "group.com.jiaqi.hacki") else {
+                result(FlutterError(code: "WIDGET_THEME", message: "Cannot save widget theme", details: nil))
+                return
+            }
+            if defaults.string(forKey: "storyWidgetTheme") != theme {
+                defaults.set(theme, forKey: "storyWidgetTheme")
+                WidgetCenter.shared.reloadTimelines(ofKind: "StoryWidget")
+            }
+            result(nil)
+        }
 
         let deepLinkChannel = FlutterMethodChannel(
             name: "hacki.deep_link",
