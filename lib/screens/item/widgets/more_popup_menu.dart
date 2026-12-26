@@ -34,6 +34,9 @@ class MorePopupMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool flagged = context.select(
+      (AuthBloc bloc) => bloc.state.flaggedItemIds.contains(item.id),
+    );
     return BlocProvider<VoteCubit>(
       create: (BuildContext context) =>
           VoteCubit(item: item, authBloc: context.read<AuthBloc>()),
@@ -56,7 +59,7 @@ class MorePopupMenu extends StatelessWidget {
               content: SnackBarMessages.notLoggedInNoVoting,
               persist: false,
               action: onLoginTapped,
-              label: '登录',
+              label: 'Log in'.i18n,
             );
           } else if (voteState.status == VoteStatus.failureBeHumble) {
             context.showSnackBar(
@@ -108,52 +111,66 @@ class MorePopupMenu extends StatelessWidget {
                                 .fontSize;
                             showDialog<void>(
                               context: context,
-                              builder: (BuildContext context) => AlertDialog(
-                                semanticLabel:
-                                    '''About ${state.user.id}. ${state.user.about}''',
-                                title: Text('关于 ${state.user.id}'),
-                                content: state.user.about.isEmpty
-                                    ? const Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: <Widget>[
-                                          Text(
-                                            'empty',
-                                            style: TextStyle(
-                                              color: Palette.grey,
+                              builder: (BuildContext context) {
+                                return AlertDialog(
+                                  semanticLabel: 'About {username}. {about}'
+                                      .i18nWith(<String, Object>{
+                                        'username': state.user.id,
+                                        'about': state.user.about,
+                                      }),
+                                  title: Text(
+                                    'About {username}'.i18nWith(
+                                      <String, Object>{
+                                        'username': state.user.id,
+                                      },
+                                    ),
+                                  ),
+                                  content: state.user.about.isEmpty
+                                      ? Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          children: <Widget>[
+                                            Text(
+                                              'empty'.i18n,
+                                              style: const TextStyle(
+                                                color: Palette.grey,
+                                              ),
                                             ),
+                                          ],
+                                        )
+                                      : SelectableLinkify(
+                                          text: HtmlUtils.parseHtml(
+                                            state.user.about,
                                           ),
-                                        ],
-                                      )
-                                    : SelectableLinkify(
-                                        text: HtmlUtils.parseHtml(
-                                          state.user.about,
+                                          style: TextStyle(fontSize: fontSize),
+                                          linkStyle: TextStyle(
+                                            fontSize: fontSize,
+                                            color: Theme.of(
+                                              context,
+                                            ).colorScheme.primary,
+                                          ),
+                                          onOpen: (LinkableElement link) =>
+                                              LinkUtils.launch(
+                                                link.url,
+                                                context,
+                                              ),
+                                          semanticsLabel: state.user.about,
                                         ),
-                                        style: TextStyle(fontSize: fontSize),
-                                        linkStyle: TextStyle(
-                                          fontSize: fontSize,
-                                          color: Theme.of(
-                                            context,
-                                          ).colorScheme.primary,
-                                        ),
-                                        onOpen: (LinkableElement link) =>
-                                            LinkUtils.launch(link.url, context),
-                                        semanticsLabel: state.user.about,
-                                      ),
-                                actions: <Widget>[
-                                  TextButton(
-                                    onPressed: () {
-                                      context.pop();
-                                      onSearchUserTapped(context);
-                                    },
-                                    child: const Text('搜索'),
-                                  ),
-                                  TextButton(
-                                    onPressed: context.pop,
-                                    child: const Text('好的'),
-                                  ),
-                                ],
-                              ),
+                                  actions: <Widget>[
+                                    TextButton(
+                                      onPressed: () {
+                                        context.pop();
+                                        onSearchUserTapped(context);
+                                      },
+                                      child: Text('Search'.i18n),
+                                    ),
+                                    TextButton(
+                                      onPressed: context.pop,
+                                      child: Text('Okay'.i18n),
+                                    ),
+                                  ],
+                                );
+                              },
                             );
                           },
                         ),
@@ -163,7 +180,7 @@ class MorePopupMenu extends StatelessWidget {
                 ),
                 ItemMenuAction.searchOnHackerNews: ListTile(
                   leading: const Icon(Icons.search),
-                  title: const Text('在 HN 搜索'),
+                  title: Text('Search on HN'.i18n),
                   onTap: () {
                     context.pop();
                     onSearchUserTapped(context);
@@ -172,57 +189,62 @@ class MorePopupMenu extends StatelessWidget {
                 if (onSearchInThreadTapped != null)
                   ItemMenuAction.searchInThread: ListTile(
                     leading: const Icon(Icons.manage_search),
-                    title: const Text('在帖子内搜索'),
+                    title: Text('Search in thread'.i18n),
                     onTap: onSearchInThreadTapped,
                   ),
-                if (onReplyTapped != null)
+                if (onReplyTapped != null && !item.dead)
                   ItemMenuAction.reply: ListTile(
                     leading: const Icon(Icons.message),
-                    title: const Text('回复'),
+                    title: Text('Reply'.i18n),
                     onTap: () {
                       context.pop();
                       onReplyTapped?.call();
                     },
                   ),
-                ItemMenuAction.upvote: ListTile(
-                  leading: Icon(
-                    upvoted
-                        ? Icons.thumb_up_rounded
-                        : Icons.thumb_up_off_alt_outlined,
-                    color: upvoted
-                        ? Theme.of(context).colorScheme.primary
+                // A dead item cannot receive votes or new flags.
+                if (!item.dead)
+                  ItemMenuAction.upvote: ListTile(
+                    leading: Icon(
+                      upvoted
+                          ? Icons.thumb_up_rounded
+                          : Icons.thumb_up_off_alt_outlined,
+                      color: upvoted
+                          ? Theme.of(context).colorScheme.primary
+                          : null,
+                    ),
+                    title: Text(
+                      upvoted ? 'Upvoted'.i18n : 'Upvote'.i18n,
+                      style: upvoted
+                          ? TextStyle(
+                              color: Theme.of(context).colorScheme.primary,
+                            )
+                          : null,
+                    ),
+                    subtitle: item is Story
+                        ? Text(item.score.toString())
                         : null,
+                    onTap: context.read<VoteCubit>().upvote,
                   ),
-                  title: Text(
-                    upvoted ? 'Upvoted' : 'Upvote',
-                    style: upvoted
-                        ? TextStyle(
-                            color: Theme.of(context).colorScheme.primary,
-                          )
-                        : null,
+                if (!item.dead)
+                  ItemMenuAction.downvote: ListTile(
+                    leading: Icon(
+                      downvoted
+                          ? Icons.thumb_down_rounded
+                          : Icons.thumb_down_off_alt_outlined,
+                      color: downvoted
+                          ? Theme.of(context).colorScheme.primary
+                          : null,
+                    ),
+                    title: Text(
+                      downvoted ? 'Downvoted'.i18n : 'Downvote'.i18n,
+                      style: downvoted
+                          ? TextStyle(
+                              color: Theme.of(context).colorScheme.primary,
+                            )
+                          : null,
+                    ),
+                    onTap: context.read<VoteCubit>().downvote,
                   ),
-                  subtitle: item is Story ? Text(item.score.toString()) : null,
-                  onTap: context.read<VoteCubit>().upvote,
-                ),
-                ItemMenuAction.downvote: ListTile(
-                  leading: Icon(
-                    downvoted
-                        ? Icons.thumb_down_rounded
-                        : Icons.thumb_down_off_alt_outlined,
-                    color: downvoted
-                        ? Theme.of(context).colorScheme.primary
-                        : null,
-                  ),
-                  title: Text(
-                    downvoted ? 'Downvoted' : 'Downvote',
-                    style: downvoted
-                        ? TextStyle(
-                            color: Theme.of(context).colorScheme.primary,
-                          )
-                        : null,
-                  ),
-                  onTap: context.read<VoteCubit>().downvote,
-                ),
                 ItemMenuAction.favorite: BlocBuilder<FavCubit, FavState>(
                   builder: (BuildContext context, FavState state) {
                     final bool isFav = state.favIds.contains(item.id);
@@ -233,32 +255,44 @@ class MorePopupMenu extends StatelessWidget {
                             ? Theme.of(context).colorScheme.primary
                             : null,
                       ),
-                      title: Text(isFav ? '取消收藏' : '收藏'),
+                      title: Text(isFav ? 'Unfavorite'.i18n : 'Favorite'.i18n),
                       onTap: () => context.pop(MenuAction.fav),
                     );
                   },
                 ),
                 ItemMenuAction.share: ListTile(
                   leading: const Icon(FeatherIcons.share),
-                  title: const Text('分享'),
+                  title: Text('Share'.i18n),
                   onTap: () => context.pop(MenuAction.share),
                 ),
-                ItemMenuAction.flag: ListTile(
-                  leading: const Icon(Icons.local_police),
-                  title: const Text('举报'),
-                  onTap: () => context.pop(MenuAction.flag),
-                ),
+                if (item.dead)
+                  ItemMenuAction.vouch: ListTile(
+                    leading: Icon(ItemMenuAction.vouch.icon),
+                    title: Text('Vouch'.i18n),
+                    onTap: () => context.pop(MenuAction.vouch),
+                  ),
+                if (!item.dead || flagged)
+                  ItemMenuAction.flag: ListTile(
+                    leading: Icon(
+                      ItemMenuAction.flag.icon,
+                      color: flagged
+                          ? Theme.of(context).colorScheme.primary
+                          : null,
+                    ),
+                    title: Text(flagged ? 'Unflag'.i18n : 'Flag'.i18n),
+                    onTap: () => context.pop(MenuAction.flag),
+                  ),
                 ItemMenuAction.block: ListTile(
                   leading: Icon(
                     isBlocked ? Icons.visibility : Icons.visibility_off,
                   ),
-                  title: Text(isBlocked ? '取消屏蔽' : '屏蔽'),
+                  title: Text(isBlocked ? 'Unblock'.i18n : 'Block'.i18n),
                   onTap: () => context.pop(MenuAction.block),
                 ),
                 if (onViewInSeparateThreadTapped != null && item is Comment)
                   ItemMenuAction.viewInSeparateThread: ListTile(
                     leading: const Icon(Icons.list),
-                    title: const Text('在新帖子中查看'),
+                    title: Text('View in separate thread'.i18n),
                     onTap: () {
                       context.pop();
                       onViewInSeparateThreadTapped?.call();
@@ -266,7 +300,7 @@ class MorePopupMenu extends StatelessWidget {
                   ),
                 ItemMenuAction.viewInBrowser: ListTile(
                   leading: const Icon(Icons.open_in_browser),
-                  title: const Text('在浏览器打开'),
+                  title: Text('View in browser'.i18n),
                   onTap: () {
                     context.pop();
                     final String url =

@@ -107,7 +107,7 @@ class _SearchScreenState extends State<SearchScreen> with ItemActionMixin {
                         if (mode == LoadStatus.loading) {
                           body = const CustomCircularProgressIndicator();
                         } else if (mode == LoadStatus.failed) {
-                          body = const Text('加载失败。');
+                          body = Text('loading failed.'.i18n);
                         } else {
                           body = const SizedBox.shrink();
                         }
@@ -143,8 +143,8 @@ class _SearchScreenState extends State<SearchScreen> with ItemActionMixin {
                                   context,
                                 ).colorScheme.primary,
                                 autocorrect: false,
-                                decoration: const InputDecoration(
-                                  hintText: '搜索 Hacker News',
+                                decoration: InputDecoration(
+                                  hintText: 'Search Hacker News'.i18n,
                                 ),
                                 onChanged: (String val) {
                                   debouncer.run(() {
@@ -281,7 +281,7 @@ class _SearchScreenState extends State<SearchScreen> with ItemActionMixin {
                                                 DateTimeRangeFilter
                                               >(),
                                           selected: false,
-                                          label: '''重置''',
+                                          label: 'reset'.i18n,
                                         ),
                                         const SizedBox(width: Dimens.pt8),
                                       ],
@@ -326,7 +326,7 @@ class _SearchScreenState extends State<SearchScreen> with ItemActionMixin {
                                         .read<SearchCubit>()
                                         .onSortToggled(),
                                     selected: state.params.sorted,
-                                    label: '''最新在前''',
+                                    label: 'newest first'.i18n,
                                   ),
                                   SizedBoxes.pt8,
                                   CustomChip(
@@ -334,7 +334,7 @@ class _SearchScreenState extends State<SearchScreen> with ItemActionMixin {
                                         .read<SearchCubit>()
                                         .onExactMatchToggled(),
                                     selected: state.params.exactMatch,
-                                    label: '''精确匹配''',
+                                    label: 'exact match'.i18n,
                                   ),
                                   SizedBoxes.pt8,
                                 ],
@@ -358,7 +358,15 @@ class _SearchScreenState extends State<SearchScreen> with ItemActionMixin {
                                               .params
                                               .get<TypeTagFilter>() ==
                                           filter,
-                                      label: filter.query,
+                                      label: switch (filter) {
+                                        StoryFilter() => 'story'.i18n,
+                                        PollFilter() => 'poll'.i18n,
+                                        CommentFilter() => 'comment'.i18n,
+                                        FrontPageFilter() => 'front_page'.i18n,
+                                        AskHnFilter() => 'ask_hn'.i18n,
+                                        ShowHnFilter() => 'show_hn'.i18n,
+                                        _ => filter.query,
+                                      },
                                     ),
                                   ],
                                   SizedBoxes.pt8,
@@ -375,10 +383,10 @@ class _SearchScreenState extends State<SearchScreen> with ItemActionMixin {
                             if (state.status == SearchStatus.loaded &&
                                 state.results.isEmpty) ...<Widget>[
                               const SizedBox(height: Dimens.pt100),
-                              const Center(
+                              Center(
                                 child: Text(
-                                  'Nothing found...',
-                                  style: TextStyle(color: Palette.grey),
+                                  'Nothing found...'.i18n,
+                                  style: const TextStyle(color: Palette.grey),
                                 ),
                               ),
                             ],

@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hacki/cubits/cubits.dart';
+import 'package:hacki/l10n/l10n.dart';
 import 'package:hacki/models/models.dart';
 import 'package:hacki/screens/settings/widgets/item_menu_preview.dart';
 import 'package:hacki/styles/styles.dart';
@@ -34,10 +35,10 @@ class ItemMenuSettingsScreen extends StatelessWidget {
             : Theme.of(context).canvasColor,
         forceMaterialTransparency: isInBottomSheet,
         leading: isInBottomSheet ? const CloseButton() : null,
-        title: const Text('帖子操作'),
+        title: Text('Item Actions'.i18n),
         actions: <Widget>[
           IconButton(
-            tooltip: '重置帖子操作',
+            tooltip: 'Reset item actions'.i18n,
             icon: const Icon(Icons.restore),
             onPressed: () {
               HapticFeedbackUtils.selection();
@@ -46,36 +47,36 @@ class ItemMenuSettingsScreen extends StatelessWidget {
           ),
         ],
       ),
-      body: SafeArea(
-        child: BlocBuilder<PreferenceCubit, PreferenceState>(
-          builder: (BuildContext context, PreferenceState state) {
-            final List<ItemMenuAction> actions = state.itemMenuActions;
-            return ReorderableListView.builder(
-              buildDefaultDragHandles: false,
-              footer: Padding(
-                padding: const EdgeInsets.all(Dimens.pt16),
-                child: Center(
-                  child: ElevatedButton(
-                    onPressed: () => _showPreview(context),
-                    child: const Text('Preview'),
-                  ),
+      body: BlocBuilder<PreferenceCubit, PreferenceState>(
+        builder: (BuildContext context, PreferenceState state) {
+          final List<ItemMenuAction> actions = state.itemMenuActions;
+          return ReorderableListView.builder(
+            buildDefaultDragHandles: false,
+            footer: Padding(
+              padding: const EdgeInsets.all(Dimens.pt16),
+              child: Center(
+                child: ElevatedButton(
+                  onPressed: () => _showPreview(context),
+                  child: Text('Preview'.i18n),
                 ),
               ),
-              itemCount: actions.length,
-              onReorderStart: (_) => HapticFeedbackUtils.light(),
-              onReorderItem: (int oldIndex, int newIndex) {
-                final List<ItemMenuAction> reordered = List<ItemMenuAction>.of(
-                  actions,
-                );
-                reordered.insert(newIndex, reordered.removeAt(oldIndex));
-                context.read<PreferenceCubit>().updateItemMenuActions(
-                  reordered,
-                );
-              },
-              itemBuilder: (BuildContext context, int index) {
-                final ItemMenuAction action = actions[index];
-                return ListTile(
-                  key: ValueKey<ItemMenuAction>(action),
+            ),
+            itemCount: actions.length,
+            onReorderStart: (_) => HapticFeedbackUtils.light(),
+            onReorderItem: (int oldIndex, int newIndex) {
+              final List<ItemMenuAction> reordered = List<ItemMenuAction>.of(
+                actions,
+              );
+              reordered.insert(newIndex, reordered.removeAt(oldIndex));
+              context.read<PreferenceCubit>().updateItemMenuActions(reordered);
+            },
+            itemBuilder: (BuildContext context, int index) {
+              final ItemMenuAction action = actions[index];
+              // A long press anywhere on the row starts dragging it.
+              return ReorderableDelayedDragStartListener(
+                key: ValueKey<ItemMenuAction>(action),
+                index: index,
+                child: ListTile(
                   contentPadding: const EdgeInsets.symmetric(
                     horizontal: Dimens.pt16,
                   ),
@@ -101,26 +102,24 @@ class ItemMenuSettingsScreen extends StatelessWidget {
                           },
                         ),
                       ),
-                      ReorderableDelayedDragStartListener(
-                        index: index,
-                        child: Semantics(
-                          label: '拖动调整 ${action.description} 的顺序',
-                          child: Container(
-                            width: Dimens.pt48,
-                            height: Dimens.pt48,
-                            color: Palette.transparent,
-                            alignment: AlignmentDirectional.centerEnd,
-                            child: const Icon(Icons.drag_handle),
-                          ),
+                      Semantics(
+                        label: 'Reorder {action}'.i18nWith(<String, Object>{
+                          'action': action.description,
+                        }),
+                        child: Container(
+                          width: Dimens.pt48,
+                          height: Dimens.pt48,
+                          alignment: AlignmentDirectional.centerEnd,
+                          child: const Icon(Icons.drag_handle),
                         ),
                       ),
                     ],
                   ),
-                );
-              },
-            );
-          },
-        ),
+                ),
+              );
+            },
+          );
+        },
       ),
     );
   }

@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hacki/config/router.dart';
 import 'package:hacki/cubits/cubits.dart';
 import 'package:hacki/extensions/context_extension.dart';
+import 'package:hacki/l10n/l10n.dart';
 import 'package:hacki/models/models.dart';
 import 'package:hacki/screens/widgets/custom_linkify/linkifiers/linkifiers.dart';
 import 'package:hacki/styles/palette.dart';
@@ -347,7 +348,10 @@ class LinkableSpan extends WidgetSpan {
        );
 }
 
-/// Raw TextSpan builder for more control on the RichText
+/// Raw TextSpan builder for more control on the RichText.
+///
+/// When using text spans for links, the caller owns the recognizers reported
+/// through [onLinkRecognizerCreated] and must dispose them with the display.
 TextSpan buildTextSpan(
   List<LinkifyElement> elements, {
   required Color primaryColor,
@@ -355,10 +359,23 @@ TextSpan buildTextSpan(
   TextStyle? linkStyle,
   LinkCallback? onOpen,
   bool shouldUseMouseRegion = false,
+  bool useTextSpansForLinks = false,
+  ValueChanged<TapGestureRecognizer>? onLinkRecognizerCreated,
 }) {
   return TextSpan(
     children: elements.map<InlineSpan>((LinkifyElement element) {
       if (element is LinkableElement) {
+        if (useTextSpansForLinks) {
+          final TapGestureRecognizer? recognizer = onOpen == null
+              ? null
+              : (TapGestureRecognizer()..onTap = () => onOpen(element));
+          if (recognizer != null) onLinkRecognizerCreated?.call(recognizer);
+          return TextSpan(
+            text: element.text,
+            style: linkStyle,
+            recognizer: recognizer,
+          );
+        }
         if (shouldUseMouseRegion) {
           return LinkableSpan(
             mouseCursor: SystemMouseCursors.click,
@@ -380,7 +397,7 @@ TextSpan buildTextSpan(
                   Clipboard.setData(ClipboardData(text: url)).whenComplete(() {
                     HapticFeedbackUtils.selection();
                     navigatorKey.currentContext?.showSnackBar(
-                      content: 'Link copied.',
+                      content: 'Link copied.'.i18n,
                     );
                   });
                 }

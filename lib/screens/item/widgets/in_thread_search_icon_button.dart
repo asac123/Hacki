@@ -6,6 +6,7 @@ import 'package:hacki/blocs/auth/auth_bloc.dart';
 import 'package:hacki/config/constants.dart';
 import 'package:hacki/cubits/cubits.dart';
 import 'package:hacki/extensions/context_extension.dart';
+import 'package:hacki/l10n/l10n.dart';
 import 'package:hacki/models/models.dart';
 import 'package:hacki/screens/widgets/widgets.dart';
 import 'package:hacki/styles/styles.dart';
@@ -18,6 +19,8 @@ class InThreadSearchIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final TranslationCubit? translationCubit = context
+        .read<TranslationCubit?>();
     return OpenContainer(
       closedColor: Palette.transparent,
       openColor: Theme.of(context).canvasColor,
@@ -36,7 +39,7 @@ class InThreadSearchIconButton extends StatelessWidget {
           feature: DiscoverableFeature.searchInThread,
           contentLocation: ContentLocation.below,
           child: IconButton(
-            tooltip: '在帖子内搜索',
+            tooltip: 'Search in thread'.i18n,
             icon: Icon(
               Icons.search,
               color: Theme.of(context).colorScheme.onSurface,
@@ -45,11 +48,18 @@ class InThreadSearchIconButton extends StatelessWidget {
           ),
         );
       },
-      openBuilder: (_, void Function({Object? returnValue}) action) =>
-          _InThreadSearchView(
-            commentsCubit: context.read<CommentsCubit>(),
-            action: action,
-          ),
+      openBuilder: (_, void Function({Object? returnValue}) action) {
+        final Widget view = _InThreadSearchView(
+          commentsCubit: context.read<CommentsCubit>(),
+          action: action,
+        );
+        return translationCubit == null
+            ? view
+            : BlocProvider<TranslationCubit>.value(
+                value: translationCubit,
+                child: view,
+              );
+      },
     );
   }
 }
@@ -76,11 +86,14 @@ class _InThreadSearchViewState extends State<_InThreadSearchView> {
   @override
   void initState() {
     super.initState();
+    widget.commentsCubit.setInThreadSearchActive(true);
     scrollController.addListener(onScroll);
     textEditingController.text = widget.commentsCubit.state.inThreadSearchQuery;
     Future<void>.delayed(AppDurations.ms300, () {
+      if (!mounted) return;
       if (textEditingController.text.isEmpty &&
-          !widget.commentsCubit.state.isNewInSearchSelected) {
+          !widget.commentsCubit.state.isNewInSearchSelected &&
+          !widget.commentsCubit.state.isDeadInSearchSelected) {
         focusNode.requestFocus();
       }
 
@@ -96,6 +109,8 @@ class _InThreadSearchViewState extends State<_InThreadSearchView> {
 
   @override
   void dispose() {
+    debouncer.dispose();
+    widget.commentsCubit.setInThreadSearchActive(false);
     scrollController
       ..removeListener(onScroll)
       ..dispose();
@@ -116,11 +131,17 @@ class _InThreadSearchViewState extends State<_InThreadSearchView> {
       child: BlocBuilder<CommentsCubit, CommentsState>(
         buildWhen: (CommentsState previous, CommentsState current) =>
             previous.matchedComments != current.matchedComments ||
+            previous.inThreadSearchQuery != current.inThreadSearchQuery ||
             previous.inThreadSearchAuthor != current.inThreadSearchAuthor ||
             previous.inThreadSearchStatus != current.inThreadSearchStatus ||
-            previous.isNewInSearchSelected != current.isNewInSearchSelected,
+            previous.isNewInSearchSelected != current.isNewInSearchSelected ||
+            previous.isDeadInSearchSelected != current.isDeadInSearchSelected,
         builder: (BuildContext context, CommentsState state) {
           final AuthState authState = context.read<AuthBloc>().state;
+          final bool isShowDeadEnabled = context
+              .read<PreferenceCubit>()
+              .state
+              .isShowDeadEnabled;
           return Scaffold(
             resizeToAvoidBottomInset: true,
             appBar: AppBar(
@@ -142,14 +163,20 @@ class _InThreadSearchViewState extends State<_InThreadSearchView> {
                         cursorColor: Theme.of(context).colorScheme.primary,
                         autocorrect: false,
                         decoration: InputDecoration(
-                          hintText: '在本帖内搜索',
-                          suffixText: '${state.matchedComments.length} results',
+                          hintText: 'Search in this thread'.i18n,
+                          suffixText:
+                              '{count, plural, one{{count} result} '
+                                      'other{{count} results}}'
+                                  .i18nWith(<String, Object>{
+                                    'count': state.matchedComments.length,
+                                  }),
                         ),
                         onChanged: (String text) => debouncer.run(
                           () => widget.commentsCubit.search(
                             text,
                             author: state.inThreadSearchAuthor,
                             isNewSelected: state.isNewInSearchSelected,
+                            isDeadSelected: state.isDeadInSearchSelected,
                           ),
                         ),
                       ),
@@ -174,18 +201,20 @@ class _InThreadSearchViewState extends State<_InThreadSearchView> {
                     const SizedBox(width: Dimens.pt12),
                     CustomChip(
                       selected: state.inThreadSearchAuthor == state.item.by,
-                      label: '楼主发的',
+                      label: 'by OP'.i18n,
                       onSelected: (bool value) {
                         if (value) {
                           widget.commentsCubit.search(
                             state.inThreadSearchQuery,
                             author: state.item.by,
                             isNewSelected: state.isNewInSearchSelected,
+                            isDeadSelected: state.isDeadInSearchSelected,
                           );
                         } else {
                           widget.commentsCubit.search(
                             state.inThreadSearchQuery,
                             isNewSelected: state.isNewInSearchSelected,
+                            isDeadSelected: state.isDeadInSearchSelected,
                           );
                         }
                       },
@@ -195,18 +224,20 @@ class _InThreadSearchViewState extends State<_InThreadSearchView> {
                       CustomChip(
                         selected:
                             state.inThreadSearchAuthor == authState.username,
-                        label: '我发的',
+                        label: 'by me'.i18n,
                         onSelected: (bool value) {
                           if (value) {
                             widget.commentsCubit.search(
                               state.inThreadSearchQuery,
                               author: authState.username,
                               isNewSelected: state.isNewInSearchSelected,
+                              isDeadSelected: state.isDeadInSearchSelected,
                             );
                           } else {
                             widget.commentsCubit.search(
                               state.inThreadSearchQuery,
                               isNewSelected: state.isNewInSearchSelected,
+                              isDeadSelected: state.isDeadInSearchSelected,
                             );
                           }
                         },
@@ -216,28 +247,45 @@ class _InThreadSearchViewState extends State<_InThreadSearchView> {
                       const SizedBox(width: Dimens.pt12),
                       CustomChip(
                         selected: state.isNewInSearchSelected,
-                        label: 'new',
+                        label: 'new'.i18n,
                         onSelected: (bool value) {
                           if (value) {
                             widget.commentsCubit.search(
                               state.inThreadSearchQuery,
                               author: state.inThreadSearchAuthor,
                               isNewSelected: value,
+                              isDeadSelected: state.isDeadInSearchSelected,
                             );
                           } else {
                             widget.commentsCubit.search(
                               state.inThreadSearchQuery,
                               author: state.inThreadSearchAuthor,
                               isNewSelected: value,
+                              isDeadSelected: state.isDeadInSearchSelected,
                             );
                           }
+                        },
+                      ),
+                    ],
+                    if (isShowDeadEnabled) ...<Widget>[
+                      const SizedBox(width: Dimens.pt12),
+                      CustomChip(
+                        selected: state.isDeadInSearchSelected,
+                        label: 'dead'.i18n,
+                        onSelected: (bool value) {
+                          widget.commentsCubit.search(
+                            state.inThreadSearchQuery,
+                            author: state.inThreadSearchAuthor,
+                            isNewSelected: state.isNewInSearchSelected,
+                            isDeadSelected: value,
+                          );
                         },
                       ),
                     ],
                     const SizedBox(width: Dimens.pt12),
                     CustomChip(
                       selected: false,
-                      label: 'clear',
+                      label: 'clear'.i18n,
                       onSelected: (_) {
                         HapticFeedbackUtils.selection();
                         if (textEditingController.text.isNotEmpty) {
@@ -246,6 +294,7 @@ class _InThreadSearchViewState extends State<_InThreadSearchView> {
                             '',
                             author: state.inThreadSearchAuthor,
                             isNewSelected: state.isNewInSearchSelected,
+                            isDeadSelected: state.isDeadInSearchSelected,
                           );
                         }
                         focusNode.requestFocus();
@@ -261,7 +310,7 @@ class _InThreadSearchViewState extends State<_InThreadSearchView> {
                         height: Dimens.pt200,
                         child: Center(
                           child: Text(
-                            'Nothing found...',
+                            'Nothing found...'.i18n,
                             style: TextStyle(
                               color: Theme.of(context).disabledColor,
                             ),
@@ -273,7 +322,10 @@ class _InThreadSearchViewState extends State<_InThreadSearchView> {
                 else
                   for (final Comment comment in state.matchedComments)
                     CommentTile(
+                      key: ValueKey<int>(comment.id),
                       comment: comment,
+                      translate: true,
+                      searchQuery: state.inThreadSearchQuery,
                       fetchMode: FetchMode.lazy,
                       isActionable: false,
                       isCollapsable: false,

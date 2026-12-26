@@ -22,6 +22,8 @@ class CommentTile extends StatelessWidget {
     required this.fetchMode,
     super.key,
     this.onMoreTapped,
+    this.translate = false,
+    this.searchQuery = '',
     this.onEditTapped,
     this.onTrailingActionTapped,
     this.onLeadingActionTapped,
@@ -43,6 +45,8 @@ class CommentTile extends StatelessWidget {
     this.commentBackgroundColor = Colors.transparent,
   });
 
+  final bool translate;
+  final String searchQuery;
   final String? opUsername;
   final Comment comment;
   final int level;
@@ -82,6 +86,9 @@ class CommentTile extends StatelessWidget {
   /// Override for search screen.
   final VoidCallback? onTap;
 
+  /// Hacker News renders dead comments in a faded color as well.
+  static const double _deadTextOpacity = 0.6;
+
   @override
   Widget build(BuildContext context) {
     return BlocBuilder2<
@@ -110,6 +117,12 @@ class CommentTile extends StatelessWidget {
                   );
             final Color backgroundColor = slidableColors.$1;
             final Color foregroundColor = slidableColors.$2;
+
+            /// A dead comment read with showdead is displayed like any other
+            /// comment, dimmed and marked as dead.
+            final bool isDeadShown =
+                comment.isDeadWithText && prefState.isShowDeadEnabled;
+            final bool isDeadConcealed = comment.dead && !isDeadShown;
 
             int newCommentsCount = 0;
             int hiddenCommentsCount = 0;
@@ -175,12 +188,20 @@ class CommentTile extends StatelessWidget {
                                 Text(
                                   comment.by,
                                   style: TextStyle(
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .primary,
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.primary,
                                   ),
                                   textScaler: MediaQuery.of(context).textScaler,
                                 ),
+                                if (isDeadShown)
+                                  Text(
+                                    ' [${'dead'.i18n}]',
+                                    style: const TextStyle(color: Palette.grey),
+                                    textScaler: MediaQuery.of(
+                                      context,
+                                    ).textScaler,
+                                  ),
                                 if (comment.by == opUsername) ...<Widget>[
                                   SizedBoxes.pt6,
                                   const Icon(
@@ -189,11 +210,11 @@ class CommentTile extends StatelessWidget {
                                   ),
                                   SizedBoxes.pt6,
                                   Text(
-                                    'OP',
+                                    'OP'.i18n,
                                     style: TextStyle(
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .primary,
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.primary,
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
@@ -202,15 +223,17 @@ class CommentTile extends StatelessWidget {
                                   Text(
                                     ' #${index! + 1}',
                                     style: const TextStyle(color: Palette.grey),
-                                    textScaler: MediaQuery.of(context)
-                                        .textScaler,
+                                    textScaler: MediaQuery.of(
+                                      context,
+                                    ).textScaler,
                                   ),
                                 if (kDebugMode || isDev)
                                   Text(
                                     ' ${comment.id}',
                                     style: const TextStyle(color: Palette.grey),
-                                    textScaler: MediaQuery.of(context)
-                                        .textScaler,
+                                    textScaler: MediaQuery.of(
+                                      context,
+                                    ).textScaler,
                                   ),
                                 if (isResponse)
                                   const Padding(
@@ -238,9 +261,9 @@ class CommentTile extends StatelessWidget {
                                     child: Icon(
                                       Icons.fiber_new,
                                       size: Dimens.pt16,
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .primaryContainer,
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.primaryContainer,
                                     ),
                                   )
                                 else if (shouldHighlightNewComments &&
@@ -269,8 +292,10 @@ class CommentTile extends StatelessWidget {
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: <Widget>[
+                              // Keep both text views translated while one
+                              // fades out during the collapse animation.
                               AnimatedCrossFade(
-                                duration: AppDurations.ms300,
+                                duration: AppDurations.commentExpansion,
                                 crossFadeState:
                                     isActionable && comment.isCollapsedByUser
                                     ? CrossFadeState.showFirst
@@ -298,25 +323,16 @@ class CommentTile extends StatelessWidget {
                                             const CenteredText.hidden()
                                           else if (comment.deleted)
                                             const CenteredText.deleted()
-                                          else if (comment.dead)
+                                          else if (isDeadConcealed)
                                             const CenteredText.dead()
                                           else if (blocklistState.blocklist
                                               .contains(comment.by))
                                             const CenteredText.blocked()
                                           else
                                             Expanded(
-                                              child: Text(
-                                                comment.text,
-                                                style: TextStyle(
-                                                  color: Theme.of(context)
-                                                      .disabledColor,
-                                                  fontSize: prefState
-                                                      .fontSize
-                                                      .fontSize,
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
-                                                ),
-                                                maxLines: 1,
+                                              child: _collapsedPreview(
+                                                context,
+                                                prefState,
                                               ),
                                             ),
                                         ],
@@ -324,7 +340,16 @@ class CommentTile extends StatelessWidget {
                                       SizedBoxes.pt6,
                                       CenteredText(
                                         text:
-                                            '''collapsed ($hiddenCommentsCount${newCommentsCount == 0 ? '' : ' + $newCommentsCount new'})''',
+                                            '{newCount, plural, =0 '
+                                                    '{collapsed '
+                                                    '({hiddenCount})} other '
+                                                    '{collapsed ({hiddenCount} '
+                                                    '+ {newCount} new)}}'
+                                                .i18nWith(<String, Object>{
+                                                  'hiddenCount':
+                                                      hiddenCommentsCount,
+                                                  'newCount': newCommentsCount,
+                                                }),
                                         color: Theme.of(context)
                                             .colorScheme
                                             .primary
@@ -342,58 +367,50 @@ class CommentTile extends StatelessWidget {
                                   ),
                                   child: SizedBox(
                                     width: double.infinity,
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: <Widget>[
-                                        Semantics(
-                                          label:
-                                              '''At level ${comment.level}.''',
-                                          child: () {
-                                            if (comment.hidden) {
-                                              return const CenteredText.hidden();
-                                            } else if (comment.deleted) {
-                                              return const CenteredText.deleted();
-                                            } else if (comment.dead) {
-                                              return const CenteredText.dead();
-                                            } else if (blocklistState.blocklist
-                                                .contains(comment.by)) {
-                                              return const CenteredText.blocked();
-                                            } else {
-                                              return ItemText(
-                                                key: ValueKey<int>(comment.id),
-                                                item: comment,
-                                                selectable: isSelectable,
-                                                textScaler: MediaQuery.of(
-                                                  context,
-                                                ).textScaler,
-                                                onTap: () {
-                                                  if (isCollapsable) {
-                                                    HapticFeedbackUtils.selection();
-                                                    _onTextTapped(context);
-                                                  } else {
-                                                    onTap?.call();
-                                                  }
-                                                },
-                                              );
-                                            }
-                                          }(),
-                                        ),
-                                        if (!comment.hidden &&
-                                            !comment.deleted &&
-                                            !comment.dead &&
-                                            !blocklistState.blocklist.contains(
-                                              comment.by,
-                                            ))
-                                          TranslatableText(
-                                            text: comment.text,
-                                            isHtml: true,
-                                            autoTranslate: prefState
-                                                .isAutoTranslateCommentsEnabled,
-                                            isBlock: true,
-                                          ),
-                                      ],
+                                    child: Semantics(
+                                      label: 'At level {level}.'.i18nWith(
+                                        <String, Object>{
+                                          'level': comment.level,
+                                        },
+                                      ),
+                                      child: () {
+                                        if (comment.hidden) {
+                                          return const CenteredText.hidden();
+                                        } else if (comment.deleted) {
+                                          return const CenteredText.deleted();
+                                        } else if (isDeadConcealed) {
+                                          return const CenteredText.dead();
+                                        } else if (blocklistState.blocklist
+                                            .contains(comment.by)) {
+                                          return const CenteredText.blocked();
+                                        } else {
+                                          final Widget text = ItemText(
+                                            key: ValueKey<int>(comment.id),
+                                            item: comment,
+                                            translate:
+                                                translate && !comment.isPending,
+                                            searchQuery: searchQuery,
+                                            selectable: isSelectable,
+                                            textScaler: MediaQuery.of(
+                                              context,
+                                            ).textScaler,
+                                            onTap: () {
+                                              if (isCollapsable) {
+                                                HapticFeedbackUtils.selection();
+                                                _onTextTapped(context);
+                                              } else {
+                                                onTap?.call();
+                                              }
+                                            },
+                                          );
+                                          return isDeadShown
+                                              ? Opacity(
+                                                  opacity: _deadTextOpacity,
+                                                  child: text,
+                                                )
+                                              : text;
+                                        }
+                                      }(),
                                     ),
                                   ),
                                 ),
@@ -409,7 +426,7 @@ class CommentTile extends StatelessWidget {
                             crossFadeState: _shouldShowLoadButton(context)
                                 ? CrossFadeState.showFirst
                                 : CrossFadeState.showSecond,
-                            duration: AppDurations.ms300,
+                            duration: AppDurations.commentExpansion,
                           ),
                           if (shouldShowDivider)
                             const Divider(height: Dimens.zero),
@@ -459,6 +476,29 @@ class CommentTile extends StatelessWidget {
 
             return wrapper;
           },
+    );
+  }
+
+  Widget _collapsedPreview(BuildContext context, PreferenceState preference) {
+    Widget preview(String text) => Text(
+      text,
+      style: TextStyle(
+        color: Theme.of(context).disabledColor,
+        fontSize: preference.fontSize.fontSize,
+        overflow: TextOverflow.ellipsis,
+      ),
+      maxLines: 1,
+    );
+
+    final Widget original = preview(comment.text);
+    if (!translate || !isActionable || comment.isPending) {
+      return original;
+    }
+    return TranslatedText(
+      commentId: comment.id,
+      source: comment.text,
+      builder: (_, String text) => preview(text),
+      child: original,
     );
   }
 

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:hacki/extensions/context_extension.dart';
+import 'package:hacki/l10n/l10n.dart';
 import 'package:hacki/styles/styles.dart';
 import 'package:hacki/utils/haptic_feedback_utils.dart';
 import 'package:hacki/utils/log_utils.dart';
@@ -34,6 +35,12 @@ class _LogsScreenState extends State<LogsScreen> {
     }
   }
 
+  Future<void> _copyLogs(String text) async {
+    await Clipboard.setData(ClipboardData(text: text));
+    HapticFeedbackUtils.selection();
+    if (mounted) context.showSnackBar(content: 'Logs copied.'.i18n);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -49,16 +56,7 @@ class _LogsScreenState extends State<LogsScreen> {
             ),
           ),
           IconButton(
-            onPressed: () {
-              if (_logs.isEmpty) return;
-              final String data = _logs.reduce(
-                (String lhs, String rhs) => lhs + rhs,
-              );
-              Clipboard.setData(
-                ClipboardData(text: data),
-              ).whenComplete(HapticFeedbackUtils.selection);
-              context.showSnackBar(content: 'Logs copied.');
-            },
+            onPressed: _logs.isEmpty ? null : () => _copyLogs(_logs.join('\n')),
             icon: Icon(
               Icons.copy,
               color: _logs.isEmpty
@@ -70,18 +68,29 @@ class _LogsScreenState extends State<LogsScreen> {
       ),
       body: Scrollbar(
         child: kDebugMode
-            ? const Column(
+            ? Column(
                 children: <Widget>[
                   SizedBoxes.pt48,
                   Text(
-                    '''Logs won't show up here in debug mode.\nYou can modify `LogUtil.logOutput()` to enable it.''',
+                    "Logs won't show up here in debug "
+                            'mode.\nYou can modify '
+                            '`LogUtil.logOutput()` to enable it.'
+                        .i18n,
                     textAlign: TextAlign.center,
                   ),
                 ],
               )
             : ListView(
                 reverse: true,
-                children: _logs.reversed.map(Text.new).toList(),
+                children: _logs.reversed
+                    .map(
+                      (String log) => GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onLongPress: () => _copyLogs(log),
+                        child: Text(log),
+                      ),
+                    )
+                    .toList(),
               ),
       ),
     );

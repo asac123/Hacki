@@ -4,6 +4,7 @@ import 'package:hacki/cubits/cubits.dart';
 import 'package:hacki/extensions/extensions.dart';
 import 'package:hacki/models/models.dart';
 import 'package:hacki/screens/settings/item_menu_settings_screen.dart';
+import 'package:hacki/screens/settings/widgets/settings_popup_menu_trigger.dart';
 import 'package:hacki/styles/styles.dart';
 import 'package:hacki/utils/utils.dart';
 import 'package:material_ui/material_ui.dart';
@@ -95,7 +96,7 @@ class SlideActionSettings extends StatelessWidget {
                                   ),
                                   SizedBoxes.pt4,
                                   IconButton(
-                                    tooltip: '自定义帖子操作',
+                                    tooltip: 'Customize item actions'.i18n,
                                     color: Theme.of(
                                       context,
                                     ).colorScheme.primary,
@@ -139,17 +140,17 @@ class SlideActionSettings extends StatelessWidget {
                     mainAxisAlignment: .center,
                     children: <Widget>[
                       SizedBoxes.pt16,
-                      const Column(
+                      Column(
                         mainAxisSize: .min,
                         crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[Text('左滑操作')],
+                        children: <Widget>[Text('Leading slide action'.i18n)],
                       ),
                       Expanded(
                         child: Center(
                           heightFactor: 1,
                           child: IconButton(
                             icon: const Icon(Icons.swap_horiz),
-                            tooltip: '交换左右滑动面板',
+                            tooltip: 'Swap leading and trailing panes'.i18n,
                             constraints: const BoxConstraints.tightFor(
                               width: Dimens.pt48,
                               height: Dimens.pt48,
@@ -166,10 +167,10 @@ class SlideActionSettings extends StatelessWidget {
                           ),
                         ),
                       ),
-                      const Column(
+                      Column(
                         mainAxisSize: .min,
                         crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[Text('右滑操作')],
+                        children: <Widget>[Text('Trailing slide action'.i18n)],
                       ),
                       SizedBoxes.pt16,
                     ],
@@ -193,12 +194,6 @@ class _SlideActionMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
-    final InputBorder? enabledBorder = Theme.of(
-      context,
-    ).inputDecorationTheme.enabledBorder;
-    final BorderSide borderSide = enabledBorder is UnderlineInputBorder
-        ? enabledBorder.borderSide
-        : BorderSide(color: Theme.of(context).dividerColor);
 
     return PopupMenuButton<SlideAction>(
       key: ValueKey<SlideAction>(current),
@@ -216,7 +211,11 @@ class _SlideActionMenu extends StatelessWidget {
                 children: <Widget>[
                   Icon(
                     val.icon,
-                    color: val == current ? colorScheme.primary : null,
+                    // PopupMenuItem doesn't theme icons, so match the label's
+                    // default onSurface color explicitly.
+                    color: val == current
+                        ? colorScheme.primary
+                        : colorScheme.onSurface,
                   ),
                   SizedBoxes.pt12,
                   Text(
@@ -230,19 +229,8 @@ class _SlideActionMenu extends StatelessWidget {
             ),
           )
           .toList(),
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: Dimens.pt4,
-          vertical: Dimens.pt12,
-        ),
-        decoration: BoxDecoration(border: Border(bottom: borderSide)),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Icon(current.icon, color: colorScheme.primary),
-            Icon(Icons.arrow_drop_down, color: Theme.of(context).hintColor),
-          ],
-        ),
+      child: SettingsPopupMenuTrigger(
+        child: Icon(current.icon, color: colorScheme.primary),
       ),
     );
   }
