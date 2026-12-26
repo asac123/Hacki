@@ -1,26 +1,44 @@
 import 'dart:convert';
 
 import 'package:flutter_feather_icons/flutter_feather_icons.dart';
+import 'package:hacki/l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart' show IconData, Icons;
 
 /// Names are persisted, so keep them stable when changing labels or icons.
 enum ItemMenuAction {
-  viewProfile('查看资料', icon: Icons.account_circle),
-  searchOnHackerNews('在 HN 搜索', icon: Icons.search),
-  searchInThread('在帖子内搜索', icon: Icons.manage_search),
-  reply('回复', icon: Icons.message),
-  upvote('赞', icon: Icons.thumb_up_off_alt_outlined),
-  downvote('踩', icon: Icons.thumb_down_off_alt_outlined),
-  favorite('收藏', icon: Icons.favorite_border),
-  share('分享', icon: FeatherIcons.share),
-  flag('举报', icon: Icons.local_police),
-  block('屏蔽', icon: Icons.visibility_off),
-  viewInSeparateThread('在新帖子中查看', icon: Icons.list),
-  viewInBrowser('在浏览器打开', icon: Icons.open_in_browser);
+  viewProfile(icon: Icons.account_circle),
+  searchOnHackerNews(icon: Icons.search),
+  searchInThread(icon: Icons.manage_search),
+  reply(icon: Icons.message),
+  upvote(icon: Icons.thumb_up_off_alt_outlined),
+  downvote(icon: Icons.thumb_down_off_alt_outlined),
+  favorite(icon: Icons.favorite_border),
+  share(icon: FeatherIcons.share),
+  flag(icon: Icons.local_police),
 
-  const ItemMenuAction(this.description, {required this.icon});
+  /// Offered for dead items, including those with a flag to remove.
+  vouch(icon: Icons.verified_user_outlined),
+  block(icon: Icons.visibility_off),
+  viewInSeparateThread(icon: Icons.list),
+  viewInBrowser(icon: Icons.open_in_browser);
 
-  final String description;
+  const ItemMenuAction({required this.icon});
+
+  String get description => switch (this) {
+    viewProfile => 'View profile'.i18n,
+    searchOnHackerNews => 'Search on HN'.i18n,
+    searchInThread => 'Search in thread'.i18n,
+    reply => 'Reply'.i18n,
+    upvote => 'Upvote'.i18n,
+    downvote => 'Downvote'.i18n,
+    favorite => 'Favorite'.i18n,
+    share => 'Share'.i18n,
+    flag => 'Flag'.i18n,
+    vouch => 'Vouch'.i18n,
+    block => 'Block'.i18n,
+    viewInSeparateThread => 'View in separate thread'.i18n,
+    viewInBrowser => 'View in browser'.i18n,
+  };
   final IconData icon;
 }
 

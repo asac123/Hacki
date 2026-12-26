@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:hacki/extensions/date_time_extension.dart';
+import 'package:hacki/extensions/string_extension.dart';
 import 'package:hacki/models/item/comment.dart';
 import 'package:hacki/models/item/poll_option.dart';
 import 'package:hacki/models/item/story.dart';
@@ -76,9 +77,7 @@ class Item extends Equatable {
   final bool deleted;
   final bool dead;
 
-  /// Whether or not the item should be hidden.
-  /// true if any of filter keywords set by user presents in [text]
-  /// or [title].
+  /// Whether the item matches a keyword filter or a story domain filter.
   final bool hidden;
 
   final String by;
@@ -89,6 +88,14 @@ class Item extends Equatable {
 
   final List<int> kids;
   final List<int> parts;
+
+  /// Whether this is a dead item that still carries what its author wrote.
+  ///
+  /// The API replaces the text of a dead item with `[dead]`. The original text
+  /// is only known when the item was read from the website by a user who
+  /// turned on showdead.
+  bool get isDeadWithText =>
+      dead && !deleted && text.trim().isNotEmpty && text.isValidCommentText;
 
   String get timeAgo {
     int time = this.time;

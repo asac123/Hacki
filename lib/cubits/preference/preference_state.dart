@@ -97,12 +97,6 @@ class PreferenceState extends Equatable {
 
   bool get isUrlEnabled => _isOn<StoryUrlModePreference>();
 
-  bool get isAutoTranslateTitlesEnabled =>
-      _isOn<AutoTranslateTitlesPreference>();
-
-  bool get isAutoTranslateCommentsEnabled =>
-      _isOn<AutoTranslateCommentsPreference>();
-
   bool get isTapAnywhereToCollapseEnabled => _isOn<CollapseModePreference>();
 
   bool get isSwipeGestureEnabled => _isOn<SwipeGesturePreference>();
@@ -136,6 +130,8 @@ class PreferenceState extends Equatable {
 
   bool get shouldHighlightNewComments => _isOn<HighlightNewComments>();
 
+  bool get isShowDeadEnabled => _isOn<ShowDeadPreference>();
+
   bool get shouldPreserveCollapseStateAfterScreenExit =>
       _isOn<PreserveCollapseStateAfterScreenExit>();
 
@@ -143,13 +139,26 @@ class PreferenceState extends Equatable {
       shouldPreserveCollapseStateAfterScreenExit &&
       _isOn<PersistCollapseStateAcrossSessions>();
 
+  String get languageCode =>
+      preferences.singleWhereType<LanguagePreference>().val;
+
+  String get translationLanguageCode =>
+      preferences.singleWhereType<TranslationLanguagePreference>().val;
+
+  bool get shouldShowTranslationsAutomatically =>
+      _isOn<ShowTranslationsAutomaticallyPreference>();
+
+  bool get isAutoTranslateTitlesEnabled =>
+      _isOn<AutoTranslateTitlesPreference>();
+
   double get textScaleFactor =>
       preferences.singleWhereType<TextScaleFactorPreference>().val;
 
   MaterialColor get appColor {
     return materialColors.elementAt(
-      preferences.singleWhereType<AppColorPreference>().val,
-    ) as MaterialColor;
+          preferences.singleWhereType<AppColorPreference>().val,
+        )
+        as MaterialColor;
   }
 
   HackerNewsDataSource get dataSource {
@@ -158,24 +167,11 @@ class PreferenceState extends Equatable {
     );
   }
 
-  List<StoryType> get tabs {
-    final String result = preferences
-        .singleWhereType<TabOrderPreference>()
-        .val
-        .toString();
-    final List<int> tabIndexes = List<int>.generate(
-      result.length,
-      (int index) => result.codeUnitAt(index) - 48,
-    );
-    final List<StoryType> tabs = tabIndexes
-        .map((int index) => StoryType.values.elementAt(index))
-        .toList();
+  List<StoryType> get tabs =>
+      preferences.singleWhereType<TabOrderPreference>().tabs;
 
-    if (tabs.length < StoryType.values.length) {
-      tabs.insert(0, StoryType.values.first);
-    }
-    return tabs;
-  }
+  List<StoryType> get availableTabs =>
+      preferences.singleWhereType<TabOrderPreference>().availableTabs;
 
   StoryMarkingMode get storyMarkingMode => StoryMarkingMode.values.elementAt(
     preferences.singleWhereType<StoryMarkingModePreference>().val,

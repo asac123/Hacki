@@ -1,6 +1,5 @@
-import 'dart:io';
-
 import 'package:hacki/extensions/date_time_extension.dart';
+import 'package:hacki/l10n/l10n.dart';
 import 'package:intl/intl.dart';
 
 enum DateDisplayFormat {
@@ -17,7 +16,7 @@ enum DateDisplayFormat {
     return switch (this) {
       timeAgo => exampleDate.toTimeAgoString(),
       yMd || yMEd || yMMMd || yMMMEd => () {
-        final String defaultLocale = Platform.localeName;
+        final String defaultLocale = L10n.current.localeName;
         final DateFormat formatter = DateFormat(name, defaultLocale).add_Hm();
         return formatter.format(exampleDate);
       }(),
@@ -27,11 +26,9 @@ enum DateDisplayFormat {
   String convertToString(int timestamp) {
     final bool isTimeAgo = this == timeAgo;
 
-    if (!isTimeAgo) {
-      final String? cached = _cache[timestamp];
-      if (cached != null) {
-        return cached;
-      }
+    final String cacheKey = '${L10n.current.localeName}:$name:$timestamp';
+    if (!isTimeAgo && _cache.containsKey(cacheKey)) {
+      return _cache[cacheKey]!;
     }
 
     int updatedTimeStamp = timestamp;
@@ -44,22 +41,15 @@ enum DateDisplayFormat {
     if (isTimeAgo) {
       return date.toTimeAgoString();
     } else {
-      final String defaultLocale = Platform.localeName;
+      final String defaultLocale = L10n.current.localeName;
       final DateFormat formatter = DateFormat(name, defaultLocale).add_Hm();
       final String dateString = formatter.format(date);
-      if (_cache.length >= _maxCacheEntries) {
-        _cache.remove(_cache.keys.first);
-      }
-      _cache[timestamp] = dateString;
+      _cache[cacheKey] = dateString;
       return dateString;
     }
   }
 
   static void clearCache() => _cache.clear();
 
-  /// Cap the formatted-date cache so a long session does not grow it
-  /// without bound; the oldest entry is dropped when it is full.
-  static const int _maxCacheEntries = 500;
-
-  static Map<int, String> _cache = <int, String>{};
+  static Map<String, String> _cache = <String, String>{};
 }

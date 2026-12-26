@@ -4,6 +4,7 @@ import 'package:collection/collection.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_material_color_picker/flutter_material_color_picker.dart';
 import 'package:hacki/config/router.dart';
+import 'package:hacki/l10n/l10n.dart';
 import 'package:hacki/models/models.dart';
 import 'package:hacki/styles/palette.dart';
 import 'package:material_ui/material_ui.dart';
@@ -42,7 +43,7 @@ abstract final class Preference<T> extends Equatable with SettingsDisplayable {
         CommentsOrderPreference(),
         FontPreference(),
         FontSizePreference(),
-        TabOrderPreference(),
+        const TabOrderPreference(),
         StoryMarkingModePreference(),
         AppColorPreference(),
         DateFormatPreference(),
@@ -53,6 +54,10 @@ abstract final class Preference<T> extends Equatable with SettingsDisplayable {
         TrailingActionPreference(),
         const SwappedSlidePanesPreference(),
         const ItemMenuActionsPreference(),
+        const LanguagePreference(),
+        const TranslationLanguagePreference(),
+        const ShowTranslationsAutomaticallyPreference(),
+        const AutoTranslateTitlesPreference(),
 
         ///
         /// !!! NOTE !!!
@@ -68,9 +73,6 @@ abstract final class Preference<T> extends Equatable with SettingsDisplayable {
         const MetadataModePreference(),
         const StoryUrlModePreference(),
         const DividerPreference(),
-        const DividerPlaceholder(label: '翻译'),
-        const AutoTranslateTitlesPreference(),
-        const AutoTranslateCommentsPreference(),
 
         /// Divider.
         const HideStoryInsteadOfMarkingGray(),
@@ -80,9 +82,10 @@ abstract final class Preference<T> extends Equatable with SettingsDisplayable {
         const ManualPaginationPreference(),
         const NotificationModePreference(),
         const SwipeGesturePreference(),
-        const DividerPlaceholder(label: '帖子'),
+        const DividerPlaceholder(label: 'Thread'),
         const CompactCollapsedTile(),
         const HighlightNewComments(),
+        const ShowDeadPreference(),
         const PersistCollapseStateAcrossSessions(),
         const PreserveCollapseStateAfterScreenExit(),
         const ReaderModePreference(),
@@ -90,12 +93,12 @@ abstract final class Preference<T> extends Equatable with SettingsDisplayable {
         const CollapseModePreference(),
         const CustomTabPreference(),
         const WebViewBottomSheetPreference(),
-        const DividerPlaceholder(label: '帖子内导航'),
+        const DividerPlaceholder(label: 'Thread Navigation'),
         const SkipButtonsPreference(),
         const HistoryButtonsPreference(),
         const CombineHistoryButtonsPreference(),
         const SkipButtonsIgnoreCollapsedCommentsPreference(),
-        const DividerPlaceholder(label: '外观与体验'),
+        const DividerPlaceholder(label: 'Look And Feel'),
         const EyeCandyPreference(),
         const DynamicColorPreference(),
         const HackerNewsThemePreference(),
@@ -109,9 +112,18 @@ abstract final class Preference<T> extends Equatable with SettingsDisplayable {
 }
 
 final class DividerPlaceholder extends Preference<void> {
-  const DividerPlaceholder({required this.label}) : super(val: null);
+  const DividerPlaceholder({required String label})
+    : _label = label,
+      super(val: null);
 
-  final String label;
+  final String _label;
+
+  String get label => switch (_label) {
+    'Thread' => 'Thread'.i18n,
+    'Thread Navigation' => 'Thread Navigation'.i18n,
+    'Look And Feel' => 'Look And Feel'.i18n,
+    _ => _label,
+  };
 
   @override
   Preference<void> copyWith({required void val}) {
@@ -125,7 +137,7 @@ final class DividerPlaceholder extends Preference<void> {
   String get title => throw UnimplementedError();
 
   @override
-  List<Object?> get props => <Object?>[label];
+  List<Object?> get props => <Object?>[_label];
 }
 
 abstract final class BooleanPreference extends Preference<bool> {
@@ -140,8 +152,15 @@ abstract final class BooleanPreference extends Preference<bool> {
             (Preference<dynamic> pref) => pref.key == dependency.key,
           );
       if (concreteDependency?.val != dependency.val) {
-        final String action = dependency.val == true ? 'enable' : 'disable';
-        unmetDependencies.add('$action ${dependency.title}');
+        unmetDependencies.add(
+          dependency.val == true
+              ? 'enable {preference}'.i18nWith(<String, Object>{
+                  'preference': dependency.title,
+                })
+              : 'disable {preference}'.i18nWith(<String, Object>{
+                  'preference': dependency.title,
+                }),
+        );
       }
     }
 
@@ -149,15 +168,14 @@ abstract final class BooleanPreference extends Preference<bool> {
       return null;
     }
 
-    final String precedingDependencies = unmetDependencies
-        .sublist(0, unmetDependencies.length - 1)
-        .join(', ');
-    final String dependencyList = switch (unmetDependencies.length) {
-      1 => unmetDependencies.single,
-      2 => '${unmetDependencies.first} and ${unmetDependencies.last}',
-      _ => '$precedingDependencies, and ${unmetDependencies.last}',
-    };
-    return 'Please $dependencyList first.';
+    final String dependencyList = unmetDependencies.reduce(
+      (String previous, String next) => '{previous} and {next}'.i18nWith(
+        <String, Object>{'previous': previous, 'next': next},
+      ),
+    );
+    return 'Please {dependencies} first.'.i18nWith(<String, Object>{
+      'dependencies': dependencyList,
+    });
   }
 }
 
@@ -187,7 +205,7 @@ final class DevMode extends BooleanPreference {
   String get key => 'devMode';
 
   @override
-  String get title => '开发者模式';
+  String get title => 'Dev Mode'.i18n;
 
   @override
   String get subtitle => '';
@@ -211,11 +229,13 @@ final class SkipButtonsPreference extends BooleanPreference {
   String get key => 'skipButtonsPreference';
 
   @override
-  String get title => '跳转按钮';
+  String get title => 'Skip Buttons'.i18n;
 
   @override
   String get subtitle =>
-      '''悬浮按钮，跳到上/下一条根评论''';
+      'show floating buttons on the thread screen to '
+              'navigate to the previous or next root comment.'
+          .i18n;
 }
 
 final class HistoryButtonsPreference extends BooleanPreference {
@@ -233,11 +253,13 @@ final class HistoryButtonsPreference extends BooleanPreference {
   String get key => 'historyButtonsPreference';
 
   @override
-  String get title => '前进后退按钮';
+  String get title => 'Back and Forward Buttons'.i18n;
 
   @override
   String get subtitle =>
-      '''悬浮按钮，在跳过的位置之间前进后退''';
+      'show floating buttons on the thread screen to go '
+              'back or forward between the positions you jumped from.'
+          .i18n;
 }
 
 final class CombineHistoryButtonsPreference extends BooleanPreference {
@@ -261,11 +283,14 @@ final class CombineHistoryButtonsPreference extends BooleanPreference {
   String get key => 'combineHistoryButtonsPreference';
 
   @override
-  String get title => '合并导航按钮';
+  String get title => 'Combine Navigation Buttons'.i18n;
 
   @override
   String get subtitle =>
-      '''与跳转按钮放一起；关闭后可单独拖动''';
+      'keep the back and forward buttons together with the '
+              'skip buttons. If disabled, they can be dragged '
+              'around on their own.'
+          .i18n;
 }
 
 final class SkipButtonsIgnoreCollapsedCommentsPreference
@@ -287,10 +312,10 @@ final class SkipButtonsIgnoreCollapsedCommentsPreference
   String get key => 'skipButtonsIgnoreCollapsedCommentsPreference';
 
   @override
-  String get title => '跳过已折叠评论';
+  String get title => 'Skip over Collapsed Comments'.i18n;
 
   @override
-  String get subtitle => '''导航时跳过已折叠的评论''';
+  String get subtitle => 'skip over collapsed comments during navigation.'.i18n;
 }
 
 final class SplitViewPreference extends BooleanPreference {
@@ -309,26 +334,33 @@ final class SplitViewPreference extends BooleanPreference {
   String get key => 'splitViewPreference';
 
   @override
-  String get title => '分屏显示';
+  String get title => 'Split View'.i18n;
 
   @override
   String get subtitle =>
-      '''大屏上启用分屏，重启应用生效''';
+      'enable split view on large screen. Relaunch the app '
+              'to see effect.'
+          .i18n;
+
+  static bool? _cachedDisplayableResult;
 
   @override
   bool get isDisplayable {
-    // Recompute on every call instead of caching the first result in a
-    // static variable, so the item shows or hides correctly after the
-    // window size or orientation changes (tablet / desktop).
-    final BuildContext? context = navigatorKey.currentContext;
-    if (context != null) {
-      final Size size = MediaQuery.of(context).size;
-      final DeviceScreenType deviceType = getDeviceType(size);
-      if (deviceType == DeviceScreenType.mobile) {
-        return false;
+    if (_cachedDisplayableResult == null) {
+      final BuildContext? context = navigatorKey.currentContext;
+      if (context != null) {
+        final Size size = MediaQuery.of(context).size;
+        final DeviceScreenType deviceType = getDeviceType(size);
+        if (deviceType == DeviceScreenType.mobile) {
+          _cachedDisplayableResult = false;
+          return false;
+        }
       }
+      _cachedDisplayableResult = true;
+      return true;
     }
-    return true;
+
+    return _cachedDisplayableResult!;
   }
 }
 
@@ -347,10 +379,10 @@ final class EyeCandyPreference extends BooleanPreference {
   String get key => 'eyeCandyPreference_2.0';
 
   @override
-  String get title => '动态效果';
+  String get title => 'Eye Candy'.i18n;
 
   @override
-  String get subtitle => '''让界面动起来''';
+  String get subtitle => 'get everybody moving.';
 }
 
 final class HackerNewsThemePreference extends BooleanPreference {
@@ -373,10 +405,10 @@ final class HackerNewsThemePreference extends BooleanPreference {
   String get key => 'hackerNewsThemePreference';
 
   @override
-  String get title => 'HN 主题';
+  String get title => 'Hacker News Theme'.i18n;
 
   @override
-  String get subtitle => '''实验功能''';
+  String get subtitle => 'experimental.'.i18n;
 }
 
 final class SwipeGesturePreference extends BooleanPreference {
@@ -394,11 +426,15 @@ final class SwipeGesturePreference extends BooleanPreference {
   String get key => 'swipeGestureMode';
 
   @override
-  String get title => '滑动切换标签页';
+  String get title => 'Swipe Gesture for Switching Tabs'.i18n;
 
   @override
   String get subtitle =>
-      '''滑动切换标签；长按出菜单，双击开链接''';
+      'enable swipe gesture for switching between tabs. If '
+              'enabled, long press on Story tile to trigger the '
+              'action menu and double tap to open the URL (if rich '
+              'tile is disabled).'
+          .i18n;
 }
 
 final class NotificationModePreference extends BooleanPreference {
@@ -416,11 +452,14 @@ final class NotificationModePreference extends BooleanPreference {
   String get key => 'notificationMode';
 
   @override
-  String get title => '新回复提醒';
+  String get title => 'Notification on New Reply'.i18n;
 
   @override
   String get subtitle =>
-      '''每 5 分钟检查最新 15 条回复''';
+      'Hacki scans for new replies to your 15 most recent '
+              'comments or stories every 5 minutes while the app '
+              'is running in the foreground.'
+          .i18n;
 }
 
 final class CollapseModePreference extends BooleanPreference {
@@ -438,11 +477,13 @@ final class CollapseModePreference extends BooleanPreference {
   String get key => 'collapseMode';
 
   @override
-  String get title => '点任意处折叠';
+  String get title => 'Tap Anywhere to Collapse'.i18n;
 
   @override
   String get subtitle =>
-      '''关闭后需点评论顶部才能折叠''';
+      'if disabled, tap on the top of comment tile to '
+              'collapse.'
+          .i18n;
 }
 
 final class IndexedStoryTilePreference extends BooleanPreference {
@@ -460,10 +501,10 @@ final class IndexedStoryTilePreference extends BooleanPreference {
   String get key => 'indexedStoryTilePreference';
 
   @override
-  String get title => '显示序号';
+  String get title => 'Indexed Story Tile'.i18n;
 
   @override
-  String get subtitle => '在帖子卡片上显示序号';
+  String get subtitle => 'show index on story tile.'.i18n;
 }
 
 /// The value deciding whether or not the story
@@ -483,10 +524,10 @@ final class RichStoryTilePreference extends BooleanPreference {
   String get key => 'displayMode';
 
   @override
-  String get title => '富文本卡片';
+  String get title => 'Rich Story Tile'.i18n;
 
   @override
-  String get subtitle => '显示帖子网页预览';
+  String get subtitle => 'show web preview on story tile.'.i18n;
 }
 
 final class PreviewImageAlignmentPreference extends BooleanPreference {
@@ -511,7 +552,7 @@ final class PreviewImageAlignmentPreference extends BooleanPreference {
   String get key => 'previewImageAlignmentPreference';
 
   @override
-  String get title => '图片位置';
+  String get title => 'Image Alignment'.i18n;
 
   @override
   String get subtitle => '';
@@ -539,10 +580,10 @@ final class ExpandTileForLongerTextPreference extends BooleanPreference {
   String get key => 'expandTileForLongerTextPreference';
 
   @override
-  String get title => '长文本展开';
+  String get title => 'Expand Tile for Longer Text'.i18n;
 
   @override
-  String get subtitle => '''给长文字留更多空间''';
+  String get subtitle => 'more space for more text on rich story tile.'.i18n;
 }
 
 final class RichStoryTileImageDisplayPreference extends BooleanPreference {
@@ -565,10 +606,10 @@ final class RichStoryTileImageDisplayPreference extends BooleanPreference {
   String get key => 'largeStoryTileImageDisplayPreference';
 
   @override
-  String get title => '显示预览图';
+  String get title => 'Show Preview Image'.i18n;
 
   @override
-  String get subtitle => '在卡片上显示预览图';
+  String get subtitle => 'show preview image on rich story tile.'.i18n;
 }
 
 final class FaviconModePreference extends BooleanPreference {
@@ -591,10 +632,10 @@ final class FaviconModePreference extends BooleanPreference {
   String get key => 'faviconMode';
 
   @override
-  String get title => '显示网站图标';
+  String get title => 'Show Favicon'.i18n;
 
   @override
-  String get subtitle => '在简洁卡片上显示图标';
+  String get subtitle => 'show favicon on simple story tile.'.i18n;
 }
 
 final class MetadataModePreference extends BooleanPreference {
@@ -612,11 +653,11 @@ final class MetadataModePreference extends BooleanPreference {
   String get key => 'metadataMode';
 
   @override
-  String get title => '显示帖子信息';
+  String get title => 'Show Metadata'.i18n;
 
   @override
   String get subtitle =>
-      '''显示评论数和发布日期''';
+      'show number of comments and post date on story tile.'.i18n;
 }
 
 final class StoryUrlModePreference extends BooleanPreference {
@@ -634,10 +675,10 @@ final class StoryUrlModePreference extends BooleanPreference {
   String get key => 'storyUrlMode';
 
   @override
-  String get title => '显示链接';
+  String get title => 'Show URL'.i18n;
 
   @override
-  String get subtitle => '''在卡片上显示链接''';
+  String get subtitle => 'show URL on story tile.'.i18n;
 }
 
 final class DividerPreference extends BooleanPreference {
@@ -655,52 +696,10 @@ final class DividerPreference extends BooleanPreference {
   String get key => 'dividerPreference';
 
   @override
-  String get title => '分隔线';
+  String get title => 'Divider'.i18n;
 
   @override
-  String get subtitle => '''在帖子卡片之间显示分隔线''';
-}
-
-final class AutoTranslateTitlesPreference extends BooleanPreference {
-  const AutoTranslateTitlesPreference({bool? val})
-    : super(val: val ?? _autoTranslateTitlesDefaultValue);
-
-  static const bool _autoTranslateTitlesDefaultValue = true;
-
-  @override
-  AutoTranslateTitlesPreference copyWith({required bool? val}) {
-    return AutoTranslateTitlesPreference(val: val);
-  }
-
-  @override
-  String get key => 'autoTranslateTitles';
-
-  @override
-  String get title => '自动翻译标题';
-
-  @override
-  String get subtitle => '''自动把帖子标题翻译成中文，显示在原文下方。''';
-}
-
-final class AutoTranslateCommentsPreference extends BooleanPreference {
-  const AutoTranslateCommentsPreference({bool? val})
-    : super(val: val ?? _autoTranslateCommentsDefaultValue);
-
-  static const bool _autoTranslateCommentsDefaultValue = true;
-
-  @override
-  AutoTranslateCommentsPreference copyWith({required bool? val}) {
-    return AutoTranslateCommentsPreference(val: val);
-  }
-
-  @override
-  String get key => 'autoTranslateComments';
-
-  @override
-  String get title => '自动翻译评论';
-
-  @override
-  String get subtitle => '''自动把评论内容翻译成中文，显示在原文下方。''';
+  String get subtitle => 'show divider between story tiles.'.i18n;
 }
 
 final class ReaderModePreference extends BooleanPreference {
@@ -718,11 +717,13 @@ final class ReaderModePreference extends BooleanPreference {
   String get key => 'readerMode';
 
   @override
-  String get title => 'Safari 阅读器';
+  String get title => 'Safari Reader'.i18n;
 
   @override
   String get subtitle =>
-      '''有阅读模式时直接用 Safari 打开''';
+      'enter reader mode in Safari directly when it is '
+              'available.'
+          .i18n;
 
   @override
   bool get isDisplayable => Platform.isIOS;
@@ -743,10 +744,10 @@ final class MarkReadStoriesModePreference extends BooleanPreference {
   String get key => 'markReadStoriesMode';
 
   @override
-  String get title => '已读帖子置灰';
+  String get title => 'Gray Out Read Stories'.i18n;
 
   @override
-  String get subtitle => '已读过的帖子变灰显示';
+  String get subtitle => 'grey out stories you have read.'.i18n;
 }
 
 /// Swipe left on home screen story tiles to hide the story instead of
@@ -766,11 +767,13 @@ final class HideStoryInsteadOfMarkingGray extends BooleanPreference {
   String get key => 'hideStoryInsteadOfMarkingGray';
 
   @override
-  String get title => '隐藏已读帖子';
+  String get title => 'Hide Read Stories'.i18n;
 
   @override
   String get subtitle =>
-      '''左滑或点垃圾桶图标隐藏帖子''';
+      'swipe left on story tile or tap on the trash can '
+              'icon to hide the story instead of marking it gray.'
+          .i18n;
 }
 
 final class ManualPaginationPreference extends BooleanPreference {
@@ -788,10 +791,10 @@ final class ManualPaginationPreference extends BooleanPreference {
   String get key => 'paginationMode';
 
   @override
-  String get title => '手动翻页';
+  String get title => 'Manual Pagination'.i18n;
 
   @override
-  String get subtitle => '''避免无尽滚动，分段加载''';
+  String get subtitle => 'so you can get stuff done.'.i18n;
 }
 
 /// Option to keep collapse state in local persistence.
@@ -815,11 +818,13 @@ final class PersistCollapseStateAcrossSessions extends BooleanPreference {
   String get key => 'persistCollapseStateAcrossSessions';
 
   @override
-  String get title => '记住折叠状态';
+  String get title => 'Persist Collapse State'.i18n;
 
   @override
   String get subtitle =>
-      '''退出应用后仍记住折叠状态''';
+      'persist collapse state of comments upon leaving the '
+              'app.'
+          .i18n;
 }
 
 /// Option to keep collapse state in memory.
@@ -838,11 +843,13 @@ final class PreserveCollapseStateAfterScreenExit extends BooleanPreference {
   String get key => 'preserveCollapseStateAfterScreenExit';
 
   @override
-  String get title => '保留折叠状态';
+  String get title => 'Preserve Collapse State'.i18n;
 
   @override
   String get subtitle =>
-      '''离开帖子后仍保留折叠状态''';
+      'preserve collapse state of comments upon leaving a '
+              'thread.'
+          .i18n;
 }
 
 /// If enabled, collapsed comment tile won't show any comment text preview.
@@ -860,10 +867,10 @@ final class CompactCollapsedTile extends BooleanPreference {
   String get key => 'compactCollapsedTile';
 
   @override
-  String get title => '折叠时隐藏预览';
+  String get title => 'Hide Preview on Collapse'.i18n;
 
   @override
-  String get subtitle => '''折叠的评论不显示预览文字''';
+  String get subtitle => 'no preview text for collapsed comments.'.i18n;
 }
 
 final class HighlightNewComments extends BooleanPreference {
@@ -880,10 +887,37 @@ final class HighlightNewComments extends BooleanPreference {
   String get key => 'highlightNewComments';
 
   @override
-  String get title => '高亮新评论';
+  String get title => 'Highlight New Comments'.i18n;
 
   @override
-  String get subtitle => '''高亮上次来访后的新评论''';
+  String get subtitle => 'highlight new comments since your last visit.'.i18n;
+}
+
+/// Whether or not to show dead comments, like showdead on Hacker News.
+///
+/// Hacker News only publishes the text of dead comments on its website, to
+/// logged in users who turned on showdead in their profile there.
+final class ShowDeadPreference extends BooleanPreference {
+  const ShowDeadPreference({bool? val}) : super(val: val ?? _defaultValue);
+
+  static const bool _defaultValue = false;
+
+  @override
+  ShowDeadPreference copyWith({required bool? val}) {
+    return ShowDeadPreference(val: val);
+  }
+
+  @override
+  String get key => 'showDead';
+
+  @override
+  String get title => 'Show Dead Comments'.i18n;
+
+  @override
+  String get subtitle =>
+      'show dead comments when logged in with showdead turned on in '
+              'your HN profile.'
+          .i18n;
 }
 
 /// Whether or not to use Custom Tabs for launching URLs.
@@ -905,11 +939,13 @@ final class CustomTabPreference extends BooleanPreference {
   String get key => 'customTabPreference';
 
   @override
-  String get title => '自定义标签页';
+  String get title => 'Use Custom Tabs'.i18n;
 
   @override
   String get subtitle =>
-      '''用自定义标签页打开链接，否则用默认浏览器''';
+      'use Custom tabs for URLs. If disabled, default '
+              'browser is used instead.'
+          .i18n;
 
   @override
   bool get isDisplayable => Platform.isAndroid;
@@ -930,11 +966,13 @@ final class WebViewBottomSheetPreference extends BooleanPreference {
   String get key => 'webViewBottomSheetPreference';
 
   @override
-  String get title => '网页底部弹窗';
+  String get title => 'Web View Bottom Sheet'.i18n;
 
   @override
   String get subtitle =>
-      '''用可拖动的底部弹窗显示链接（实验）''';
+      "display story's URL in a draggable bottom sheet. "
+              '(experimental)'
+          .i18n;
 }
 
 final class TrueDarkModePreference extends BooleanPreference {
@@ -952,10 +990,10 @@ final class TrueDarkModePreference extends BooleanPreference {
   String get key => 'trueDarkMode';
 
   @override
-  String get title => '纯黑模式';
+  String get title => 'True Dark Mode'.i18n;
 
   @override
-  String get subtitle => '真正的纯黑';
+  String get subtitle => 'real dark.'.i18n;
 }
 
 final class DynamicColorPreference extends BooleanPreference {
@@ -978,10 +1016,10 @@ final class DynamicColorPreference extends BooleanPreference {
   String get key => 'dynamicColor';
 
   @override
-  String get title => '动态取色';
+  String get title => 'Dynamic Colors'.i18n;
 
   @override
-  String get subtitle => '取自壁纸的颜色';
+  String get subtitle => 'wallpaper colors.'.i18n;
 
   @override
   bool get isDisplayable => Platform.isAndroid;
@@ -1002,7 +1040,7 @@ final class HapticFeedbackPreference extends BooleanPreference {
   String get key => 'hapticFeedbackMode';
 
   @override
-  String get title => '触感反馈';
+  String get title => 'Haptic Feedback'.i18n;
 
   @override
   String get subtitle => '';
@@ -1022,7 +1060,7 @@ final class FetchModePreference extends IntPreference {
   String get key => 'fetchMode';
 
   @override
-  String get title => '默认加载方式';
+  String get title => 'Default fetch mode'.i18n;
 }
 
 final class CommentsOrderPreference extends IntPreference {
@@ -1040,7 +1078,7 @@ final class CommentsOrderPreference extends IntPreference {
   String get key => 'commentsOrder';
 
   @override
-  String get title => '默认评论排序';
+  String get title => 'Default comments order'.i18n;
 }
 
 final class FontPreference extends IntPreference {
@@ -1057,7 +1095,7 @@ final class FontPreference extends IntPreference {
   String get key => 'font';
 
   @override
-  String get title => '默认字体';
+  String get title => 'Default font'.i18n;
 }
 
 final class FontSizePreference extends IntPreference {
@@ -1074,26 +1112,92 @@ final class FontSizePreference extends IntPreference {
   String get key => 'fontSize';
 
   @override
-  String get title => '默认字号';
+  String get title => 'Default font size'.i18n;
 }
 
-final class TabOrderPreference extends IntPreference {
-  TabOrderPreference({int? val}) : super(val: val ?? _tabOrderDefaultValue);
+/// The current and available tab orders stored as [StoryType] names.
+///
+/// Each section uses comma-separated names. A `|` separates the sections
+/// so a move takes one write. Older values omit the second section.
+/// Names keep selections stable across locale changes and enum insertions.
+/// Renaming an enum value requires migrating its saved name.
+final class TabOrderPreference extends StringPreference {
+  const TabOrderPreference({String? val}) : super(val: val ?? '');
 
-  static final int _tabOrderDefaultValue = StoryType.convertToSettingsValue(
-    StoryType.values,
-  );
+  factory TabOrderPreference.fromTabs(
+    Iterable<StoryType> tabs, {
+    Iterable<StoryType>? availableTabs,
+  }) {
+    String names(Iterable<StoryType> section) =>
+        section.map((StoryType tab) => tab.name).join(',');
+
+    return TabOrderPreference(
+      val: <String>[
+        names(tabs),
+        if (availableTabs != null) names(availableTabs),
+      ].join('|'),
+    );
+  }
+
+  /// Decodes an older tab order using the indices in [StoryType.defaultTabs].
+  ///
+  /// A leading zero disappeared when the order was stored as an integer.
+  /// For example, `4321` represents `04321`, with Top still in the first slot.
+  factory TabOrderPreference.fromLegacy(int order) {
+    const List<StoryType> defaults = StoryType.defaultTabs;
+    final String digits = order.toString().padLeft(defaults.length, '0');
+    final List<StoryType> tabs = <StoryType>[];
+    for (final String digit in digits.split('')) {
+      final int? index = int.tryParse(digit);
+      if (index == null || index >= defaults.length) {
+        return const TabOrderPreference();
+      }
+      tabs.add(defaults[index]);
+    }
+    return TabOrderPreference.fromTabs(tabs);
+  }
+
+  static const String legacyKey = 'tabOrder';
+  static final Map<String, StoryType> _tabsByName = StoryType.values
+      .asNameMap();
+
+  /// The one to five home tabs in the user's chosen order.
+  ///
+  /// A shorter list is intentional. Only an empty or malformed preference
+  /// needs default tabs to replace missing, duplicate or retired names.
+  List<StoryType> get tabs {
+    if (val.isEmpty) return StoryType.defaultTabs;
+    final List<String> names = val.split('|').first.split(',');
+    final Set<StoryType> selected = <StoryType>{
+      for (final String name in names) ?_tabsByName[name],
+    };
+    if (selected.length != names.length) {
+      selected.addAll(StoryType.defaultTabs);
+    }
+    return selected.take(StoryType.defaultTabs.length).toList(growable: false);
+  }
+
+  /// The remaining tabs in saved order, followed by any newly added feeds.
+  List<StoryType> get availableTabs {
+    final List<String> sections = val.split('|');
+    final Set<StoryType> available = <StoryType>{
+      if (sections.length > 1)
+        for (final String name in sections[1].split(',')) ?_tabsByName[name],
+      ...StoryType.values,
+    }..removeAll(tabs);
+    return available.toList(growable: false);
+  }
 
   @override
-  TabOrderPreference copyWith({required int? val}) {
+  TabOrderPreference copyWith({required String? val}) {
     return TabOrderPreference(val: val);
   }
 
   @override
-  String get key => 'tabOrder';
+  String get key => 'tabNames';
 
   @override
-  String get title => '标签页顺序';
+  String get title => 'Tab order'.i18n;
 }
 
 final class StoryMarkingModePreference extends IntPreference {
@@ -1112,7 +1216,7 @@ final class StoryMarkingModePreference extends IntPreference {
   String get key => 'storyMarkingMode';
 
   @override
-  String get title => '标记已读时机';
+  String get title => 'Mark as Read on'.i18n;
 }
 
 final class AppColorPreference extends IntPreference {
@@ -1131,7 +1235,7 @@ final class AppColorPreference extends IntPreference {
   String get key => 'appColor';
 
   @override
-  String get title => '强调色';
+  String get title => 'Accent Color'.i18n;
 }
 
 final class TextScaleFactorPreference extends DoublePreference {
@@ -1149,7 +1253,7 @@ final class TextScaleFactorPreference extends DoublePreference {
   String get key => 'appTextScaleFactor';
 
   @override
-  String get title => '默认文字缩放';
+  String get title => 'Default text scale factor'.i18n;
 }
 
 final class DateFormatPreference extends IntPreference {
@@ -1166,7 +1270,7 @@ final class DateFormatPreference extends IntPreference {
   String get key => 'dateFormat';
 
   @override
-  String get title => '日期格式';
+  String get title => 'Date Format'.i18n;
 }
 
 final class HackerNewsDataSourcePreference extends IntPreference {
@@ -1185,7 +1289,7 @@ final class HackerNewsDataSourcePreference extends IntPreference {
   String get key => 'hackerNewsDataSource';
 
   @override
-  String get title => '数据源';
+  String get title => 'Date Source'.i18n;
 }
 
 final class LeadingActionPreference extends IntPreference {
@@ -1203,7 +1307,7 @@ final class LeadingActionPreference extends IntPreference {
   String get key => 'leadingAction';
 
   @override
-  String get title => '左滑操作';
+  String get title => 'Leading slide action'.i18n;
 }
 
 final class SecondaryActionPreference extends IntPreference {
@@ -1221,7 +1325,7 @@ final class SecondaryActionPreference extends IntPreference {
   String get key => 'secondaryAction';
 
   @override
-  String get title => '左滑次要操作';
+  String get title => 'Secondary slide action'.i18n;
 }
 
 final class TrailingActionPreference extends IntPreference {
@@ -1239,7 +1343,7 @@ final class TrailingActionPreference extends IntPreference {
   String get key => 'trailingAction';
 
   @override
-  String get title => '右滑操作';
+  String get title => 'Trailing slide action'.i18n;
 }
 
 /// Whether the leading/secondary pane and the trailing pane on a comment
@@ -1261,7 +1365,7 @@ final class SwappedSlidePanesPreference extends BooleanPreference {
   String get key => 'swappedSlidePanes';
 
   @override
-  String get title => '交换滑动面板';
+  String get title => 'Swap slidable panes'.i18n;
 
   @override
   String get subtitle => '';
@@ -1282,8 +1386,92 @@ final class ItemMenuActionsPreference extends StringPreference {
   String get key => 'itemMenuActions';
 
   @override
-  String get title => '帖子菜单操作';
+  String get title => 'Item Menu Actions'.i18n;
 
   @override
   bool get isDisplayable => false;
+}
+
+/// An empty value follows the phone's preferred languages.
+final class LanguagePreference extends StringPreference {
+  const LanguagePreference({String? val}) : super(val: val ?? '');
+
+  @override
+  String get key => 'languagePreference';
+
+  @override
+  String get title => 'Language'.i18n;
+
+  @override
+  bool get isDisplayable => false;
+
+  @override
+  LanguagePreference copyWith({required String? val}) =>
+      LanguagePreference(val: val);
+}
+
+/// An empty value disables comment translation; other values are BCP 47 tags.
+final class TranslationLanguagePreference extends StringPreference {
+  const TranslationLanguagePreference({String? val}) : super(val: val ?? '');
+
+  @override
+  String get key => 'translationLanguagePreference';
+
+  @override
+  String get title => 'Translation Language'.i18n;
+
+  @override
+  bool get isDisplayable => false;
+
+  @override
+  TranslationLanguagePreference copyWith({required String? val}) =>
+      TranslationLanguagePreference(val: val);
+}
+
+/// Controls initial comment visibility independently of the translation target.
+final class ShowTranslationsAutomaticallyPreference extends BooleanPreference {
+  const ShowTranslationsAutomaticallyPreference({bool? val})
+    : super(val: val ?? true);
+
+  @override
+  String get key => 'showTranslationsAutomaticallyPreference';
+
+  @override
+  String get title => 'Show Translations Automatically'.i18n;
+
+  @override
+  String get subtitle => 'Show translated comments when opening a thread.'.i18n;
+
+  @override
+  bool get isDisplayable => false;
+
+  @override
+  ShowTranslationsAutomaticallyPreference copyWith({required bool? val}) =>
+      ShowTranslationsAutomaticallyPreference(val: val);
+}
+
+/// Hacki-zh: automatically translate story titles into Chinese.
+///
+/// Upstream Hacki translates comments on-device but not story titles,
+/// so this fork keeps its network-based title translation. Rendered
+/// inside the translation settings section, not the generic list.
+final class AutoTranslateTitlesPreference extends BooleanPreference {
+  const AutoTranslateTitlesPreference({bool? val})
+    : super(val: val ?? false);
+
+  @override
+  String get key => 'autoTranslateTitles';
+
+  @override
+  String get title => '自动翻译标题';
+
+  @override
+  String get subtitle => '自动把帖子标题翻译成中文，显示在原文下方。';
+
+  @override
+  bool get isDisplayable => false;
+
+  @override
+  AutoTranslateTitlesPreference copyWith({required bool? val}) =>
+      AutoTranslateTitlesPreference(val: val);
 }

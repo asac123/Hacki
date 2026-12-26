@@ -1,9 +1,12 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:hacki/extensions/extensions.dart';
 import 'package:hacki/models/network_proxy.dart';
+import 'package:hacki/models/preference.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:synced_shared_preferences/synced_shared_preferences.dart';
 
@@ -19,12 +22,15 @@ class PreferenceRepository with Loggable {
 
   static const String _usernameKey = 'username';
   static const String _passwordKey = 'password';
+  static const String _sessionKey = 'session';
   static const String _blocklistKey = 'blocklist';
   static const String _filterKeywordsKey = 'filterKeywords';
+  static const String _filterDomainsKey = 'filterDomains';
   static const String _pinnedItemsIdsKey = 'pinnedStoriesIds';
   static const String _unreadCommentsIdsKey = 'unreadCommentsIds';
   static const String _lastReadStoryIdKey = 'lastReadStoryId';
   static const String _downloadTimestampKey = 'downloadTimestamp';
+  static const String _openedVersionsKey = 'openedVersions';
   static const String _tourKey = 'tour';
   static const String _proxyEnabledKey = 'proxyEnabled';
   static const String _proxyHostKey = 'proxyHost';
@@ -33,6 +39,55 @@ class PreferenceRepository with Loggable {
   final SyncedSharedPreferences _syncedPrefs;
   final Future<SharedPreferences> _prefs;
   final FlutterSecureStorage _secureStorage;
+
+  /// Selects the first language without changing an existing saved choice.
+  ///
+  /// Older versions write the tour marker on the first home screen and may
+  /// retain other app preferences. Read this before current startup writes
+  /// defaults, then persist even System mode so later launches are unambiguous.
+  Future<String> initializeLanguagePreference({
+    required String preferenceKey,
+  }) async {
+    final SharedPreferences prefs = await _prefs;
+    final String? saved = prefs.getString(preferenceKey);
+    if (saved != null) return saved;
+
+    final String initialLanguage = prefs.getKeys().isEmpty ? '' : 'en';
+    await prefs.setString(preferenceKey, initialLanguage);
+    return initialLanguage;
+  }
+
+  /// Restores the home and available tab order for the first frame.
+  ///
+  /// A saved `tabNames` string takes precedence over the 3.8.2 `tabOrder`
+  /// integer. Even an empty string selects the defaults, so resetting the
+  /// tabs cannot bring back an older layout on the next launch.
+  ///
+  /// If only the integer is available, [TabOrderPreference.fromLegacy]
+  /// restores the original five feeds in their saved order. If saving the
+  /// names fails, the restored order still applies to this launch.
+  Future<TabOrderPreference> initializeTabOrderPreference() async {
+    const TabOrderPreference defaults = TabOrderPreference();
+    final SharedPreferences prefs = await _prefs;
+    final Object? saved = prefs.get(defaults.key);
+    if (saved is String) return TabOrderPreference(val: saved);
+
+    final Object? legacy = prefs.get(TabOrderPreference.legacyKey);
+    if (legacy is! int) return defaults;
+
+    final TabOrderPreference order = TabOrderPreference.fromLegacy(legacy);
+    try {
+      await prefs.setString(order.key, order.val);
+    } on Object catch (error, stackTrace) {
+      // Use the restored tabs even if saving the new format has to wait.
+      logWarning(
+        'Failed to save the tab order',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+    return order;
+  }
 
   Future<bool> get loggedIn async => await username != null;
 
@@ -64,6 +119,51 @@ class PreferenceRepository with Loggable {
 
   void setDouble(String key, double val) =>
       _prefs.then((SharedPreferences prefs) => prefs.setDouble(key, val));
+
+  /// Records this launch and returns the version whose notes are due, if any.
+  Future<String?> recordAppLaunch() async {
+    try {
+      final String version = (await PackageInfo.fromPlatform()).version;
+      if (version.isEmpty) return null;
+
+      final SharedPreferences prefs = await _prefs;
+      final List<String>? opened = prefs.getStringList(_openedVersionsKey);
+      if (opened?.contains(version) ?? false) return null;
+
+      // Resetting the dialog may leave an empty list on a returning install.
+      // Older installs recorded the tour prompt, even if the user declined it.
+      final bool returning = opened != null || prefs.containsKey(_tourKey);
+      await prefs.setStringList(_openedVersionsKey, <String>[
+        ...?opened,
+        version,
+      ]);
+      return returning ? version : null;
+    } on Object catch (error, stackTrace) {
+      logError(
+        'Failed to record app launch',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return null;
+    }
+  }
+
+  Future<void> resetChangelogDialog() async {
+    try {
+      final String version = (await PackageInfo.fromPlatform()).version;
+      final SharedPreferences prefs = await _prefs;
+      final List<String>? opened = prefs.getStringList(_openedVersionsKey);
+      if (opened != null && opened.remove(version)) {
+        await prefs.setStringList(_openedVersionsKey, opened);
+      }
+    } on Object catch (error, stackTrace) {
+      logError(
+        'Failed to reset the changelog dialog',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+  }
 
   Future<bool?> get hasSeenTour => getBool(_tourKey);
 
@@ -128,7 +228,38 @@ class PreferenceRepository with Loggable {
   Future<void> removeAuth() async {
     await _secureStorage.delete(key: _usernameKey);
     await _secureStorage.delete(key: _passwordKey);
+    await removeSessionCookie();
   }
+
+  /// The Hacker News session saved for [username], if there is one. It is
+  /// kept next to the password so that the app does not have to log in again
+  /// on every launch.
+  Future<String?> sessionCookie({required String username}) async {
+    final String? saved = await _secureStorage.read(key: _sessionKey);
+    if (saved == null) return null;
+
+    try {
+      final Object? session = jsonDecode(saved);
+      if (session is Map<String, dynamic> && session['username'] == username) {
+        final Object? cookie = session['cookie'];
+        if (cookie is String && cookie.isNotEmpty) return cookie;
+      }
+    } on FormatException {
+      // Treated as no session.
+    }
+    return null;
+  }
+
+  Future<void> setSessionCookie({
+    required String username,
+    required String cookie,
+  }) => _secureStorage.write(
+    key: _sessionKey,
+    value: jsonEncode(<String, String>{'username': username, 'cookie': cookie}),
+    aOptions: AndroidOptions.defaultOptions,
+  );
+
+  Future<void> removeSessionCookie() => _secureStorage.delete(key: _sessionKey);
 
   //#region fav
 
@@ -144,10 +275,7 @@ class PreferenceRepository with Loggable {
       /// instead of [UserDefaults] on iOS.
       if (previousList.isNotEmpty) {
         for (final String fav in previousList) {
-          final int? favId = int.tryParse(fav);
-          if (favId != null) {
-            await addFav(username: of, id: favId);
-          }
+          await addFav(username: of, id: int.parse(fav));
         }
 
         await prefs.remove(_getFavKey(''));
@@ -161,12 +289,12 @@ class PreferenceRepository with Loggable {
         key: _getFavKey(of),
       );
 
-      return <String>{...?initialList, ...?userList}.map(int.tryParse).whereType<int>().toList();
+      return <String>{...?initialList, ...?userList}.map(int.parse).toList();
     } else {
       final List<int> favList =
           ((prefs.getStringList(_getFavKey('')) ?? <String>[])
                 ..addAll(prefs.getStringList(_getFavKey(of)) ?? <String>[]))
-              .map(int.tryParse).whereType<int>()
+              .map(int.parse)
               .toList();
 
       return favList;
@@ -179,7 +307,7 @@ class PreferenceRepository with Loggable {
     if (Platform.isIOS) {
       final List<String> favListInString =
           (await _syncedPrefs.getStringList(key: key)) ?? <String>[];
-      final List<int> favList = favListInString.map(int.tryParse).whereType<int>().toList()
+      final List<int> favList = favListInString.map(int.parse).toList()
         ..insert(0, id);
 
       await _syncedPrefs.setStringList(
@@ -190,7 +318,7 @@ class PreferenceRepository with Loggable {
       final SharedPreferences prefs = await _prefs;
       final List<String> favListInString =
           prefs.getStringList(key) ?? <String>[];
-      final List<int> favList = favListInString.map(int.tryParse).whereType<int>().toList()
+      final List<int> favList = favListInString.map(int.parse).toList()
         ..insert(0, id);
 
       await prefs.setStringList(
@@ -224,7 +352,7 @@ class PreferenceRepository with Loggable {
     if (Platform.isIOS) {
       final List<String> favListInString =
           (await _syncedPrefs.getStringList(key: key)) ?? <String>[];
-      final List<int> favList = favListInString.map(int.tryParse).whereType<int>().toList()
+      final List<int> favList = favListInString.map(int.parse).toList()
         ..remove(id);
       await _syncedPrefs.setStringList(
         key: key,
@@ -234,7 +362,7 @@ class PreferenceRepository with Loggable {
       final SharedPreferences prefs = await _prefs;
       final List<String> favListInString =
           prefs.getStringList(key) ?? <String>[];
-      final List<int> favList = favListInString.map(int.tryParse).whereType<int>().toList()
+      final List<int> favList = favListInString.map(int.parse).toList()
         ..remove(id);
       await prefs.setStringList(
         key,
@@ -287,6 +415,23 @@ class PreferenceRepository with Loggable {
 
   //#endregion
 
+  static String _getFlagsKey(String username) => 'flags_$username';
+
+  Future<Set<int>> flaggedItemIds(String username) async {
+    final SharedPreferences prefs = await _prefs;
+    final List<String> ids =
+        prefs.getStringList(_getFlagsKey(username)) ?? const <String>[];
+    return ids.map(int.tryParse).whereType<int>().toSet();
+  }
+
+  Future<void> updateFlaggedItemIds(String username, Set<int> ids) async {
+    final SharedPreferences prefs = await _prefs;
+    await prefs.setStringList(
+      _getFlagsKey(username),
+      ids.map((int id) => id.toString()).toList(),
+    );
+  }
+
   //#region blocklist
 
   Future<List<String>> get blocklist async => _prefs.then(
@@ -313,6 +458,16 @@ class PreferenceRepository with Loggable {
     await prefs.setStringList(_filterKeywordsKey, keywords);
   }
 
+  Future<List<String>> get filterDomains async => _prefs.then(
+    (SharedPreferences prefs) =>
+        prefs.getStringList(_filterDomainsKey) ?? <String>[],
+  );
+
+  Future<void> updateFilterDomains(List<String> domains) async {
+    final SharedPreferences prefs = await _prefs;
+    await prefs.setStringList(_filterDomainsKey, domains);
+  }
+
   //#endregion
 
   //#region pins
@@ -322,11 +477,11 @@ class PreferenceRepository with Loggable {
       final List<String>? favList = await _syncedPrefs.getStringList(
         key: _pinnedItemsIdsKey,
       );
-      return favList?.map(int.tryParse).whereType<int>().toList() ?? <int>[];
+      return favList?.map(int.parse).toList() ?? <int>[];
     } else {
       return _prefs.then(
         (SharedPreferences prefs) =>
-            prefs.getStringList(_pinnedItemsIdsKey)?.map(int.tryParse).whereType<int>().toList() ??
+            prefs.getStringList(_pinnedItemsIdsKey)?.map(int.parse).toList() ??
             <int>[],
       );
     }
@@ -353,7 +508,7 @@ class PreferenceRepository with Loggable {
 
   Future<List<int>> get unreadCommentsIds async => _prefs.then(
     (SharedPreferences prefs) =>
-        prefs.getStringList(_unreadCommentsIdsKey)?.map(int.tryParse).whereType<int>().toList() ??
+        prefs.getStringList(_unreadCommentsIdsKey)?.map(int.parse).toList() ??
         <int>[],
   );
 

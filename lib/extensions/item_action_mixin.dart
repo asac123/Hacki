@@ -17,6 +17,9 @@ import 'package:share_plus/share_plus.dart';
 
 @optionalTypeArgs
 mixin ItemActionMixin<T extends StatefulWidget> on State<T> {
+  /// Hacker News only lets users with more karma than this vouch.
+  static const int _vouchKarmaThreshold = 30;
+
   void showSnackBar({
     required String content,
     VoidCallback? action,
@@ -58,7 +61,7 @@ mixin ItemActionMixin<T extends StatefulWidget> on State<T> {
   }) {
     HapticFeedbackUtils.light();
 
-    if (item.dead || item.deleted) {
+    if (item.deleted || (item.dead && !_isDeadShown(item))) {
       return;
     }
 
@@ -98,6 +101,8 @@ mixin ItemActionMixin<T extends StatefulWidget> on State<T> {
             onShareTapped(item, rect, parent: parent);
           case MenuAction.flag:
             onFlagTapped(item);
+          case MenuAction.vouch:
+            onVouchTapped(item);
           case MenuAction.block:
             onBlockTapped(item, isBlocked: isBlocked);
           case MenuAction.cancel:
@@ -112,11 +117,11 @@ mixin ItemActionMixin<T extends StatefulWidget> on State<T> {
     final bool isFav = favCubit.state.favIds.contains(item.id);
     if (isFav) {
       favCubit.removeFav(item.id);
-      showSnackBar(content: 'Removed from favorites.');
+      showSnackBar(content: 'Removed from favorites.'.i18n);
       HapticFeedbackUtils.success();
     } else {
       favCubit.addFav(item.id);
-      showSnackBar(content: 'Added to favorites.');
+      showSnackBar(content: 'Added to favorites.'.i18n);
       HapticFeedbackUtils.success();
     }
   }
@@ -132,18 +137,18 @@ mixin ItemActionMixin<T extends StatefulWidget> on State<T> {
             children: <Widget>[
               ListTile(
                 onTap: () => context.pop('image'),
-                title: const Text('分享为图片'),
+                title: Text('Share as image'.i18n),
               ),
               if (item.url.isNotEmpty)
                 ListTile(
                   onTap: () => context.pop(item.url),
-                  title: const Text('Link to article'),
+                  title: Text('Link to article'.i18n),
                 ),
               ListTile(
                 onTap: () => context.pop(
                   '${Constants.hackerNewsItemLinkPrefix}${item.id}',
                 ),
-                title: const Text('Link to HN'),
+                title: Text('Link to HN'.i18n),
               ),
             ],
           ),
@@ -163,33 +168,161 @@ mixin ItemActionMixin<T extends StatefulWidget> on State<T> {
     }
   }
 
-  void onFlagTapped(Item item) {
-    showDialog<bool>(
+  Future<void> onFlagTapped(Item item) async {
+    final AuthBloc auth = context.read<AuthBloc>();
+    final AuthState account = auth.state;
+    if (!account.isLoggedIn) {
+      showSnackBar(
+        content: 'You need to log in first.'.i18n,
+        persist: false,
+        action: onLoginTapped,
+        label: 'Log in'.i18n,
+      );
+      return;
+    }
+
+    final bool isStory = item is Story;
+    final bool unflag = account.flaggedItemIds.contains(item.id);
+    if (!unflag) {
+      final bool? confirmed = await _confirmFlag(item);
+      if (!mounted ||
+          confirmed != true ||
+          auth.state.username != account.username) {
+        return;
+      }
+    }
+
+    auth.add(
+      AuthFlag(
+        item: item,
+        unflag: unflag,
+        onResult: ({required bool success}) {
+          if (!mounted || auth.state.username != account.username) return;
+          if (success) {
+            showSnackBar(
+              content: switch ((isStory, unflag)) {
+                (true, false) => 'Story flagged!'.i18n,
+                (false, false) => 'Comment flagged!'.i18n,
+                (true, true) => 'Story unflagged!'.i18n,
+                (false, true) => 'Comment unflagged!'.i18n,
+              },
+            );
+            HapticFeedbackUtils.success();
+          } else {
+            showErrorSnackBar(
+              unflag
+                  ? 'Could not confirm flag removal on Hacker News.'.i18n
+                  : 'Could not confirm the flag on Hacker News.'.i18n,
+            );
+            HapticFeedbackUtils.error();
+          }
+        },
+      ),
+    );
+  }
+
+  Future<bool?> _confirmFlag(Item item) {
+    final bool isStory = item is Story;
+    return showDialog<bool>(
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: const Text('Flag this comment?'),
+          title: Text(
+            isStory ? 'Flag this story?'.i18n : 'Flag this comment?'.i18n,
+          ),
           content: Text(
-            'Flag this comment posted by ${item.by}?',
+            isStory
+                ? 'Flag this story posted by {author}?'.i18nWith(
+                    <String, Object>{'author': item.by},
+                  )
+                : 'Flag this comment posted by {author}?'.i18nWith(
+                    <String, Object>{'author': item.by},
+                  ),
             style: const TextStyle(color: Palette.grey),
           ),
           actions: <Widget>[
             TextButton(
               onPressed: () => context.pop(false),
-              child: const Text('取消'),
+              child: Text('Cancel'.i18n),
             ),
             TextButton(
               onPressed: () => context.pop(true),
-              child: const Text('是'),
+              child: Text('Yes'.i18n),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  /// A visible link story can have a title without any body text.
+  bool _isDeadShown(Item item) =>
+      context.read<PreferenceCubit>().state.isShowDeadEnabled &&
+      (item.isDeadWithText || (item is Story && item.title.trim().isNotEmpty));
+
+  void onVouchTapped(Item item) {
+    final AuthState authState = context.read<AuthBloc>().state;
+
+    if (!authState.isLoggedIn) {
+      showSnackBar(
+        content: 'You need to log in to vouch.'.i18n,
+        persist: false,
+        action: onLoginTapped,
+        label: 'Log in'.i18n,
+      );
+      return;
+    }
+
+    if (authState.user.karma <= _vouchKarmaThreshold) {
+      HapticFeedbackUtils.error();
+      showSnackBar(
+        content: 'You need more than {karma} karma to vouch.'.i18nWith(
+          <String, Object>{'karma': _vouchKarmaThreshold},
+        ),
+      );
+      return;
+    }
+
+    showDialog<bool>(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Text('Vouch for this comment?'.i18n),
+          content: Text(
+            'Vouch for this dead comment posted by {author} so that it '
+                    'may be restored?'
+                .i18nWith(<String, Object>{'author': item.by}),
+            style: const TextStyle(color: Palette.grey),
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => context.pop(false),
+              child: Text('Cancel'.i18n),
+            ),
+            TextButton(
+              onPressed: () => context.pop(true),
+              child: Text('Yes'.i18n),
             ),
           ],
         );
       },
     ).then((bool? yesTapped) {
       if (mounted && (yesTapped ?? false)) {
-        context.read<AuthBloc>().add(AuthFlag(item: item));
-        showSnackBar(content: 'Comment flagged!');
-        HapticFeedbackUtils.success();
+        context.read<AuthBloc>().add(
+          AuthVouch(
+            item: item,
+            onResult: ({required bool success}) {
+              if (!mounted) return;
+              if (success) {
+                showSnackBar(content: 'Comment vouched!'.i18n);
+                HapticFeedbackUtils.success();
+              } else {
+                showErrorSnackBar();
+                HapticFeedbackUtils.error();
+              }
+            },
+          ),
+        );
       }
     });
   }
@@ -199,21 +332,27 @@ mixin ItemActionMixin<T extends StatefulWidget> on State<T> {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: Text('${isBlocked ? 'Unblock' : 'Block'} this user?'),
+          title: Text(
+            isBlocked ? 'Unblock this user?'.i18n : 'Block this user?'.i18n,
+          ),
           content: Text(
-            'Do you want to ${isBlocked ? 'unblock' : 'block'} ${item.by}'
-            ' and ${isBlocked ? 'display' : 'hide'} '
-            'comments posted by this user?',
+            isBlocked
+                ? 'Do you want to unblock {author} and display '
+                          'comments posted by this user?'
+                      .i18nWith(<String, Object>{'author': item.by})
+                : 'Do you want to block {author} and hide comments '
+                          'posted by this user?'
+                      .i18nWith(<String, Object>{'author': item.by}),
             style: const TextStyle(color: Palette.grey),
           ),
           actions: <Widget>[
             TextButton(
               onPressed: () => context.pop(false),
-              child: const Text('取消'),
+              child: Text('Cancel'.i18n),
             ),
             TextButton(
               onPressed: () => context.pop(true),
-              child: const Text('是'),
+              child: Text('Yes'.i18n),
             ),
           ],
         );
@@ -228,7 +367,9 @@ mixin ItemActionMixin<T extends StatefulWidget> on State<T> {
           context.read<BlocklistCubit>().addToBlocklist(item.by);
         }
 
-        showSnackBar(content: 'User ${isBlocked ? 'unblocked' : 'blocked'}!');
+        showSnackBar(
+          content: isBlocked ? 'User unblocked!'.i18n : 'User blocked!'.i18n,
+        );
         HapticFeedbackUtils.success();
       }
     });
