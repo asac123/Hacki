@@ -13,43 +13,46 @@ A [Hacker News](https://news.ycombinator.com/) client built with Flutter.
 [![GitHub](https://img.shields.io/github/stars/livinglist/hacki)](https://github.com/Livinglist/Hacki)
 
 [![Publish (iOS)](https://github.com/Livinglist/Hacki/actions/workflows/publish_ios.yml/badge.svg?branch=master)](https://github.com/Livinglist/Hacki/actions/workflows/publish_ios.yml)
-[![Build Android APK](https://github.com/Livinglist/Hacki/actions/workflows/build_android_apk.yml/badge.svg?branch=master)](https://github.com/Livinglist/Hacki/actions/workflows/build_android_apk.yml)
+[![Publish (Android)](https://github.com/Livinglist/Hacki/actions/workflows/publish_android.yml/badge.svg?branch=master)](https://github.com/Livinglist/Hacki/actions/workflows/publish_android.yml)
 [![Parser Check](https://github.com/Livinglist/Hacki/actions/workflows/parser_check.yml/badge.svg?branch=master)](https://github.com/Livinglist/Hacki/actions/workflows/parser_check.yml)
 
 [<img src="assets/images/app_store_badge.png" height="50">](https://apps.apple.com/us/app/hacki/id1602043763?platform=iphone) [<img src="assets/images/google_play_badge.png" height="50">](https://play.google.com/store/apps/details?id=com.jiaqifeng.hacki&hl=en_US&gl=US) [<img src="assets/images/f_droid_badge.png" height="50">](https://f-droid.org/en/packages/com.jiaqifeng.hacki/)
 
 ## Hacki-zh （中文翻译版）
 
-This fork adds built-in Chinese translation on top of upstream Hacki:
+This fork tracks upstream Hacki and adds Chinese title translation:
 
+- Upstream Hacki v6 already ships a Simplified Chinese UI and native
+  on-device comment translation, so this fork no longer hard-codes
+  Chinese UI strings.
 - Every story title has a **翻译** button; tap it to show the Chinese
-  translation below the original title.
-- Every comment has a **翻译** button; tap it to show the Chinese
-  translation below the original comment.
-- Settings → 翻译 has two switches: **自动翻译标题** and **自动翻译评论**.
-  When on, translations load automatically.
-- Translation uses free endpoints that need no API key (Google Translate
-  free endpoint first, MyMemory as fallback). When translation fails, the
-  original text is shown as-is and nothing is made up.
+  translation below the original title. Settings → Translation →
+  **自动翻译标题** makes title translations load automatically.
+- Title translation uses free endpoints that need no API key (Google
+  Translate free endpoint first, MyMemory as fallback). When it fails,
+  the original title is shown as-is and nothing is made up.
 - The unsigned iOS IPA is built by GitHub Actions
   (`.github/workflows/build_ios_unsigned.yml`) and attached to a Release
   for sideloading (LiveContainer / SideStore / AltStore).
+
 
 # Features
 - [x] Hacker News account [login](#login-reply-notification-favorites-sync-and-more)
 - [x] [Favorites sync](#login-reply-notification-favorites-sync-and-more)
 - [x] [Hacker News Search](#hacker-news-search)
 - [x] [In-thread search](#in-thread-local-and-global-search)
+- [x] On-device translation
 - [x] [Ancestor lookup](#ancestor-lookup) so you don't have to scroll back up to regain context
 - [x] [In-thread notification for new comments](#new-comments-notification-and-lookup) since your last visit
 - [x] [In-app notification for new replies](#login-reply-notification-favorites-sync-and-more) to your comments or stories
 - [x] [Offline mode](#settings)
 - [x] Synced settings across devices (iOS only)
-- [x] Home Screen and Lock Screen widgets (iOS only)
+- [x] [Home Screen widgets](#home-screen-widgets) (Android and iOS) and Lock Screen widgets (iOS only)
 - [x] [Favorites import and export](#settings)
 - [x] Open Hacker News link in Hacki via system share dialog
 - [x] [Share story or comment as image](#share-story-or-comment-as-image)
 - [x] [Reply](#reply-to-comment-or-story), vote, filter, block
+- [x] View and vouch for dead comments
 - [x] [Polls](#polls)
 - [x] [True dark mode](#true-dark-mode)
 - [x] [Tablet support](#tablet-support)
