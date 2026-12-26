@@ -1,19 +1,20 @@
 name: hacki
 description: A Hacker News client.
-version: 4.0.0+400
+version: 6.0.1+601
 publish_to: none
 
 environment:
   sdk: ">=3.11.0 <4.0.0"
-  flutter: "3.50.2"
+  flutter: "3.50.4"
 dependencies:
   adaptive_theme: ^3.8.0
   advanced_haptics: ^1.2.0
   animations: ^3.0.0
+  async: ^2.13.1
   badges: ^4.0.1
-  bloc: ^9.2.2
-  bloc_concurrency: ^0.3.1
-  cached_network_image: ^4.1.1
+  bloc: ^9.2.3
+  bloc_concurrency: ^0.3.2
+  cached_network_image: ^4.1.2
   collection: ^1.19.1
   connectivity_plus: ^7.3.2
   device_info_plus: ^13.3.0
@@ -23,11 +24,13 @@ dependencies:
   equatable: ^3.0.0
   fast_gbk: ^1.0.0
   feature_discovery: ^0.14.2
-  file_picker: ^13.4.1
+  file_picker: ^13.6.3
   flutter:
     sdk: flutter
-  flutter_bloc: ^9.1.2
-  flutter_cache_manager: ^3.5.0
+  flutter_localizations:
+    sdk: flutter
+  flutter_bloc: ^9.1.4
+  flutter_cache_manager: ^3.6.0
   flutter_email_sender: ^11.2.0
   flutter_fadein: ^2.0.0
   flutter_feather_icons:
@@ -35,7 +38,8 @@ dependencies:
       url: https://github.com/Livinglist/flutter_feather_icons
       ref: master
   flutter_inappwebview: ^6.2.0-beta.3
-  flutter_local_notifications: ^23.0.4
+  flutter_local_notifications: ^23.2.0
+  flutter_markdown_plus: ^1.1.0
   flutter_material_color_picker:
     git:
       url: https://github.com/Livinglist/flutter_material_color_picker
@@ -45,24 +49,24 @@ dependencies:
   flutter_slidable: ^5.2.0
   font_awesome_flutter: ^11.0.0
   get_it: ^9.3.0
-  go_router: ^18.1.5
+  go_router: ^18.2.1
   hive: ^2.2.3
-  html: ^0.15.7
+  html: ^0.15.8
   html_unescape: ^2.0.0
-  http: ^1.6.0
-  hydrated_bloc: ^11.0.1
+  http: ^1.7.0
+  hydrated_bloc: ^11.0.2
   in_app_review:
     path: components/in_app_review
   intl: ^0.20.3
   linkify: ^5.0.0
   logger: ^2.8.0
-  material_ui: ^1.12.0
+  material_ui: ^1.14.0
   memoize: ^3.0.0
   package_info_plus: ^10.2.2
   path: ^1.9.1
-  path_provider: ^2.1.6
-  path_provider_android: ^2.3.1
-  path_provider_foundation: ^2.6.0
+  path_provider: ^2.1.7
+  path_provider_android: ^2.3.2
+  path_provider_foundation: ^2.6.1
   pretty_dio_logger: ^1.4.0
   pull_to_refresh:
     git:
@@ -76,7 +80,7 @@ dependencies:
   screenshot: ^3.0.0
   scrollable_positioned_list: ^0.3.8
   scrolls_to_top: ^2.1.1
-  sembast: ^3.10.1
+  sembast: ^3.10.3+1
   share_plus: ^13.3.1
   shared_preferences: ^2.5.6
   shared_preferences_android: ^2.5.5
@@ -93,7 +97,8 @@ dependencies:
   workmanager: ^0.10.10
 
 dev_dependencies:
-  bloc_test: ^10.0.1
+  analyzer: ^14.8.0
+  bloc_test: ^10.0.2
   flutter_driver:
     sdk: flutter
   flutter_test:
@@ -102,6 +107,7 @@ dev_dependencies:
     sdk: flutter
   mocktail: ^1.0.5
   very_good_analysis: ^11.1.0
+  webview_flutter_platform_interface: ^2.15.1
 
 flutter:
   uses-material-design: true
@@ -111,6 +117,7 @@ flutter:
     - assets/images/
     - assets/videos/
     - assets/haptics/
+    - assets/changelog.json
     - assets/remote-config-dev.json
 
   fonts:

@@ -83,9 +83,9 @@ class StoryTile extends StatelessWidget {
                                         .textTheme
                                         .titleMedium
                                         ?.copyWith(
-                                          color: Theme.of(context)
-                                              .colorScheme
-                                              .onSurface,
+                                          color: Theme.of(
+                                            context,
+                                          ).colorScheme.onSurface,
                                           fontWeight: FontWeight.bold,
                                         ),
                                   ),
@@ -225,9 +225,9 @@ class StoryTile extends StatelessWidget {
                                             .textTheme
                                             .titleMedium
                                             ?.copyWith(
-                                              color: Theme.of(context)
-                                                  .colorScheme
-                                                  .onSurface,
+                                              color: Theme.of(
+                                                context,
+                                              ).colorScheme.onSurface,
                                               fontWeight: FontWeight.bold,
                                             ),
                                       ),
@@ -377,8 +377,9 @@ class _LinkPreviewPlaceholder extends StatelessWidget {
         height: shouldShowPreviewImage ? height : null,
         child: Shimmer.fromColors(
           baseColor: Theme.of(context).colorScheme.secondaryContainer,
-          highlightColor: Theme.of(context).colorScheme.secondaryContainer
-              .withValues(alpha: 0.8),
+          highlightColor: Theme.of(
+            context,
+          ).colorScheme.secondaryContainer.withValues(alpha: 0.8),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[

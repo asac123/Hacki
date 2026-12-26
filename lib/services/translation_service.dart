@@ -3,7 +3,11 @@ import 'dart:convert';
 import 'package:html/parser.dart' as html_parser;
 import 'package:http/http.dart' as http;
 
-/// Built-in Chinese translation for Hacker News titles and comments.
+/// Built-in Chinese translation for Hacker News story titles.
+///
+/// Comment translation is provided by upstream Hacki's native
+/// on-device translation; this service only covers story titles,
+/// which upstream does not translate.
 ///
 /// Uses free endpoints that need no API key, with a fallback chain:
 /// 1. Google Translate free endpoint (translate.googleapis.com)

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hacki/services/translation_service.dart';
 
 /// Shows a small translate affordance next to a piece of text, and the
