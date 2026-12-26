@@ -6,7 +6,7 @@ on:
     paths: [lib/**, pubspec.yaml, pubspec.lock, ios/**, assets/**, .github/workflows/build_ios_unsigned.yml]
 jobs:
   build:
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 45
     permissions: {contents: write}
     steps:
